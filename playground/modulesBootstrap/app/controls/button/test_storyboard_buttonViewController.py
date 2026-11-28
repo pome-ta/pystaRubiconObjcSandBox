@@ -36,11 +36,9 @@ from storyboard_buttonViewController import prototypes as test_prototypes
 UITableViewController = ObjCClass('UITableViewController')
 UITableViewCell = ObjCClass('UITableViewCell')
 UIColor = ObjCClass('UIColor')
-NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
+NSLayoutConstraint = ObjCClass('NSLayoutConstraint')# yapf: disable
 
-# yapf: disable
-UITableViewController =    ObjCClass('UITableViewController')
-# yapf: enable
+UITableViewController = ObjCClass('UITableViewController')
 
 
 class ButtonViewControllerTest(UITableViewController):
