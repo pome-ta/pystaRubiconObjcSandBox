@@ -11,6 +11,8 @@ from pyrubicon.objc import (
 )  # api
 from pyrubicon.objc.runtime import Foundation
 
+__all__: list[str] = []
+
 ObjCClass.auto_rename = True
 ObjCProtocol.auto_rename = True
 

@@ -5,6 +5,11 @@ from typing import TypedDict, TypeVar
 
 from py_utils.storyboard_prototype import PrototypeTableViewCell
 
+__all__: list[str] = [
+  'CellPrototype',
+  'create_prototype_decorator',
+]
+
 T = TypeVar('T', bound=PrototypeTableViewCell)
 
 
@@ -13,7 +18,7 @@ class CellPrototype(TypedDict):
   identifier: str
 
 
-def add_prototype(
+def _add_prototype(
   identifier: str,
   prototypes: list[CellPrototype],
 ):
@@ -29,5 +34,5 @@ def add_prototype(
 
 
 def create_prototype_decorator(prototypes: list[CellPrototype]):
-  return partial(add_prototype, prototypes=prototypes)
+  return partial(_add_prototype, prototypes=prototypes)
 

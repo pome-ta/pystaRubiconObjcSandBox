@@ -18,6 +18,10 @@ from .lifeCycle import loop
 from .objcMainThread import onMainThread
 from .rootNavigationController import RootNavigationController
 
+__all__: list[str] = [
+  'App',
+]
+
 UIApplication = ObjCClass('UIApplication')
 
 
@@ -62,6 +66,7 @@ class App(NSObject):
 
     self.sharedViewController = sceneWindow.rootViewController
     '''
+    # todo: pyto も視野にいれると`keyWindow` が包括的か？
     self.sharedViewController = sharedScene.keyWindow.rootViewController
 
     return self

@@ -14,6 +14,10 @@ from objc_frameworks.Dispatch import (
   dispatch_async,
 )
 
+__all__: list[str] = [
+  'onMainThread',
+]
+
 NSThread = ObjCClass('NSThread')
 
 

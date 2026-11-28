@@ -4,6 +4,11 @@ rubicon の`libc` 依存ではなく、c で処理
 
 import ctypes
 
+__all__: list[str] = [
+  'arc4random_uniform',
+  'drand48',
+]
+
 _libc = ctypes.CDLL(None)
 
 

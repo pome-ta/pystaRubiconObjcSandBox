@@ -12,6 +12,10 @@ from objc_frameworks.Foundation import NSStringFromClass
 
 from .lifeCycle import loop
 
+__all__: list[str] = [
+  'RootNavigationController',
+]
+
 UINavigationController = ObjCClass('UINavigationController')
 UIBarButtonItem = ObjCClass('UIBarButtonItem')
 UINavigationBarAppearance = ObjCClass('UINavigationBarAppearance')

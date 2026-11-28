@@ -6,7 +6,6 @@ if __name__ == '__main__':
     if e.name != _TARGET_NAME:
       raise
     import pathlib as _pathlib, runpy as _runpy
-
     _runpy.run_path(
       next(
         filter(
@@ -32,17 +31,21 @@ from objc_frameworks.Foundation import NSStringFromClass
 
 from rbedge import pdbr
 
-from storyboard_buttonViewController import prototypes
-
-test_prototypes = prototypes if isinstance(prototypes, list) else [prototypes]
+from storyboard_buttonViewController import prototypes as test_prototypes
 
 UITableViewController = ObjCClass('UITableViewController')
 UITableViewCell = ObjCClass('UITableViewCell')
 UIColor = ObjCClass('UIColor')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 
+# yapf: disable
+UITableViewController =    ObjCClass('UITableViewController')
+# yapf: enable
+
 
 class ButtonViewControllerTest(UITableViewController):
+
+  testPrototypes: list = objc_property(object)
 
   @objc_method
   def dealloc(self) -> None:
@@ -63,9 +66,13 @@ class ButtonViewControllerTest(UITableViewController):
           NSInteger,
         ],
       ))
+    #print(f'\t{NSStringFromClass(__class__)}: initWithStyle_')
     if self is None:
       return None
-    #print(f'\t{NSStringFromClass(__class__)}: initWithStyle_')
+
+    self.testPrototypes = test_prototypes if isinstance(
+      test_prototypes, list) else [test_prototypes]
+
     return self
 
   @objc_method
@@ -80,7 +87,7 @@ class ButtonViewControllerTest(UITableViewController):
     [
       self.tableView.registerClass_forCellReuseIdentifier_(
         prototype['cellClass'], prototype['identifier'])
-      for prototype in test_prototypes
+      for prototype in self.testPrototypes
     ]
 
   @objc_method
@@ -91,6 +98,7 @@ class ButtonViewControllerTest(UITableViewController):
       'viewDidLoad',
       restype=None,
     )
+    #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__) if (
       title := self.navigationItem.title) is None else title
@@ -163,8 +171,6 @@ class ButtonViewControllerTest(UITableViewController):
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
-
-
   # --- UITableViewDataSource
   @objc_method
   def tableView_numberOfRowsInSection_(
@@ -173,7 +179,7 @@ class ButtonViewControllerTest(UITableViewController):
     section: NSInteger,
   ) -> NSInteger:
 
-    return len(test_prototypes)
+    return len(self.testPrototypes)
 
   @objc_method
   def tableView_cellForRowAtIndexPath_(
@@ -182,11 +188,11 @@ class ButtonViewControllerTest(UITableViewController):
     indexPath,
   ) -> ObjCInstance:
 
-    identifier = test_prototypes[indexPath.row]['identifier']
+    identifier = self.testPrototypes[indexPath.row]['identifier']
 
-    cell = tableView.dequeueReusableCellWithIdentifier_forIndexPath_(
+    cell = tableView.dequeueReusableCellWithIdentifier(
       identifier,
-      indexPath,
+      forIndexPath=indexPath,
     )
 
     return cell

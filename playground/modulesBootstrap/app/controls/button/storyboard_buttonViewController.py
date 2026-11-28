@@ -26,7 +26,7 @@ UIButton = ObjCClass('UIButton')
 class ButtonSystemAddContact(PrototypeTableViewCell):
 
   @objc_method
-  def dealloc(self):
+  def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
     print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
 
@@ -41,6 +41,58 @@ class ButtonSystemAddContact(PrototypeTableViewCell):
 
     type = UIButtonType.contactAdd
     button = UIButton.buttonWithType_(type)
+
+    # --- layout
+    self.addSubviewWithLayout_(button)
+
+
+@add_prototype('buttonDetailDisclosure')
+class ButtonDetailDisclosure(PrototypeTableViewCell):
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+
+  @objc_method
+  def overrideCell(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'overrideCell',
+      restype=None,
+    )
+
+    type = UIButtonType.detailDisclosure
+    button = UIButton.buttonWithType_(type)
+
+    # --- layout
+    self.addSubviewWithLayout_(button)
+
+
+@add_prototype('buttonStyleGray')
+class ButtonStyleGray(PrototypeTableViewCell):
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+
+  @objc_method
+  def overrideCell(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'overrideCell',
+      restype=None,
+    )
+
+    type = UIButtonType.system
+    button = UIButton.buttonWithType_(type)
+
+    title = 'Button'
+    state = UIControlState.normal
+    button.setTitle_forState_(title, state)
 
     # --- layout
     self.addSubviewWithLayout_(button)

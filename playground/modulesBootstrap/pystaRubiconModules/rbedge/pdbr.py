@@ -9,7 +9,7 @@ from pyrubicon.objc import (
 )  # api
 from pyrubicon.objc.runtime import libobjc
 
-__all__ = [
+__all__: list[str] = [
   'state',
 ]
 

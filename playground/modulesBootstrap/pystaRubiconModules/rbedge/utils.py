@@ -1,6 +1,13 @@
 from pathlib import Path
 from pyrubicon.objc import ObjCClass  # api
 
+__all__: list[str] = [
+  'nsurl',
+  'get_str_filepath',
+  'readonly_properties',
+  'readonly_class_properties',
+]
+
 NSURL = ObjCClass('NSURL')
 
 

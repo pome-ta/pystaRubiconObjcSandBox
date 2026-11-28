@@ -6,7 +6,7 @@ if __name__ == '__main__':
     if e.name != _TARGET_NAME:
       raise
     import pathlib as _pathlib, runpy as _runpy
-    
+
     _runpy.run_path(
       next(
         filter(
@@ -28,6 +28,12 @@ UIViewController = ObjCClass('UIViewController')
 
 
 class MainViewController(UIViewController):
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
 
   @objc_method
   def viewDidLoad(self) -> None:

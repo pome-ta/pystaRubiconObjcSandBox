@@ -4,8 +4,22 @@
 
 まずは、storyboard かな？
 
+`init~` 処理など丁寧にやっていきたい。
+
+`/objc_frameworks/UIKit/__init__.py` とかの、参照とかってこれでいいんかな？
+中身は、`.hoge` として呼んでるけど、、、
 
 
+## いつも忘れる
+
+Pythonista3 改行させない
+
+```python
+# yapf: disable
+# yapf: enable
+```
+
+1行なら、`disable` だけでも
 
 # 📝 2026/11/27
 
