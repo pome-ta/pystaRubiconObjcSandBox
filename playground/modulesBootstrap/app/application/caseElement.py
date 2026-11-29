@@ -1,5 +1,5 @@
 if __name__ == '__main__':
-  try:
+  try:  # bootstrap for boilerplate to configure local modules
     import bootstrap
 
   except ModuleNotFoundError as e:
