@@ -1,5 +1,9 @@
 # 📝 2026/11/29
 
+https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
+
+https://developer.apple.com/jp/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
+
 
 storyboard は多分、、おけ、、、
 
