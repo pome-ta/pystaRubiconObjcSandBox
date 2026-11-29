@@ -14,6 +14,13 @@ if __name__ == '__main__':
                (_dir / f'{_TARGET_NAME}.py'
                 for _dir in _pathlib.Path(__file__).resolve().parents)),
         f'{_TARGET_NAME} not found'))
+"""
+See the LICENSE.txt file for this sample’s licensing information.
+
+Abstract:
+Test case element that serves our UITableViewCells.
+> UITableViewCells を扱うテストケース要素。
+"""
 
 from pyrubicon.objc import (
   NSObject,
@@ -49,6 +56,7 @@ class CaseElement(NSObject):
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
     print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
 
   @objc_method
   def initWithTitle_cellID_configHandlerName_(
@@ -87,5 +95,5 @@ if __name__ == '__main__':
     configHandlerName='c',
   )
 
-  pdbr.state(hoge)
+  #pdbr.state(hoge)
 
