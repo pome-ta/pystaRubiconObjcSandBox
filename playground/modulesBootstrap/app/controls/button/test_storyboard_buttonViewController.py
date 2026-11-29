@@ -1,20 +1,19 @@
 if __name__ == '__main__':
   try:
     import bootstrap
+
   except ModuleNotFoundError as e:
-    _TARGET_NAME = 'bootstrap'
-    if e.name != _TARGET_NAME:
+    if (_TARGET_NAME := e.name) != 'bootstrap':
       raise
+
     import pathlib as _pathlib, runpy as _runpy
+
     _runpy.run_path(
       next(
-        filter(
-          _pathlib.Path.is_file,
-          (_dir / f'{_TARGET_NAME}.py'
-           for _dir in _pathlib.Path(__file__).resolve().parents),
-        ),
-        f'{_TARGET_NAME} not found',
-      ))
+        filter(_pathlib.Path.is_file,
+               (_dir / f'{_TARGET_NAME}.py'
+                for _dir in _pathlib.Path(__file__).resolve().parents)),
+        f'{_TARGET_NAME} not found'))
 
 import ctypes
 
@@ -36,8 +35,7 @@ from storyboard_buttonViewController import prototypes as test_prototypes
 UITableViewController = ObjCClass('UITableViewController')
 UITableViewCell = ObjCClass('UITableViewCell')
 UIColor = ObjCClass('UIColor')
-NSLayoutConstraint = ObjCClass('NSLayoutConstraint')# yapf: disable
-
+NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UITableViewController = ObjCClass('UITableViewController')
 
 
