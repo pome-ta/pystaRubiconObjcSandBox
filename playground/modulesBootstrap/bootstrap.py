@@ -1,4 +1,4 @@
-# Pythonista3 直接実行用: もろもろのpath の依存関係を通す
+# 当ファイルを起点にlocal modules のpath を通す
 from pathlib import Path as _Path
 import sys as _sys
 

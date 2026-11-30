@@ -1,9 +1,8 @@
 from functools import partial
 
-# todo: 型チェック
-from typing import TypedDict, TypeVar
+from typing import TypedDict, TypeVar  # todo: 型チェック
 
-from py_utils.storyboard_prototype import PrototypeTableViewCell
+from .storyboard_prototype import PrototypeTableViewCell
 
 __all__: list[str] = [
   'CellPrototype',

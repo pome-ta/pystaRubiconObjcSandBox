@@ -30,7 +30,10 @@ from objc_frameworks.Foundation import NSStringFromClass
 
 from rbedge import pdbr
 
-from storyboard_buttonViewController import prototypes as test_prototypes
+try:  # todo: `-m` 実行
+  from .storyboard_buttonViewController import prototypes as test_prototypes
+except ImportError:  # todo: 単体実行
+  from storyboard_buttonViewController import prototypes as test_prototypes
 
 UITableViewController = ObjCClass('UITableViewController')
 UITableViewCell = ObjCClass('UITableViewCell')
@@ -39,7 +42,7 @@ NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UITableViewController = ObjCClass('UITableViewController')
 
 
-class TestStoryboardButtonViewController(UITableViewController):
+class TestButtonViewController(UITableViewController):
 
   testPrototypes: list = objc_property(object)
 
@@ -98,8 +101,12 @@ class TestStoryboardButtonViewController(UITableViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__) if (
       title := self.navigationItem.title) is None else title
+
+    self.navigationController.navigationBar.prefersLargeTitles = True
+
+    #pdbr.state(self.navigationController.navigationBar.prefersLargeTitles)
     # --- View
-    self.view.backgroundColor = UIColor.systemDarkGreenColor()
+    self.view.backgroundColor = UIColor.systemDarkRedColor()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -201,9 +208,8 @@ if __name__ == '__main__':
 
   table_style = UITableViewStyle.grouped
 
-  main_vc = TestStoryboardButtonViewController.alloc().initWithStyle_(
-    table_style)
-  _title = NSStringFromClass(TestStoryboardButtonViewController)
+  main_vc = TestButtonViewController.alloc().initWithStyle_(table_style)
+  _title = NSStringFromClass(TestButtonViewController)
   main_vc.navigationItem.title = _title
 
   #presentation_style = UIModalPresentationStyle.fullScreen

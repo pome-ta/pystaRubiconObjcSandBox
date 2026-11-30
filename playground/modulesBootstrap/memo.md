@@ -1,7 +1,34 @@
+# 📝 2026/11/30
+
+## モジュールのimport path
+
+直接実行しない箇所は、`.` で呼ぶか？
+ボイラープレート呼ぶと`.` で呼べないため。また、`pyrubicon` が呼べてない状況。
+
+### そもそもimport の書き方、、、
+
+`.` って、そのディレクトリ名を省略しているだけ。
+ボイラープレートで、path の追加をしている。
+
+
+`app.controls.button.test_storyboard_buttonViewController`
+
+`try` で、`ImportError` 取り回ししてみけるけど、必須で書くことは忘れそう
+
+
+## タイトルのサイズ
+
+test のになると、class 名がアホほど長くなり、実行インデックスの把握が難しくなりそう。
+
+title 部分を調整しようとしたけど、設定書くの面倒なのでペンディング（今後実装でやるの、、、）
+
 # 📝 2026/11/29
 
 https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
+[UIKit Catalog: Creating and customizing views and controls | Apple Developer Documentation](https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc)
 
+
+[ja | UIKit Catalog: Creating and customizing views and controls | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc)
 https://developer.apple.com/jp/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
 
 
@@ -199,7 +226,7 @@ Pythonista3 改行させない
 
 
 ```python
-# Pythonista3 直接実行用: もろもろのpath の依存関係を通す
+# 当ファイルを起点にlocal modules のpath を通す
 from pathlib import Path as _Path
 import sys as _sys
 
