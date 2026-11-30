@@ -30,9 +30,9 @@ from objc_frameworks.Foundation import NSStringFromClass
 
 from rbedge import pdbr
 
-try:  # todo: `-m` 実行
+try:  # `-m` 実行
   from .storyboard_buttonViewController import prototypes as test_prototypes
-except ImportError:  # todo: 単体実行
+except ImportError:  # 単体実行
   from storyboard_buttonViewController import prototypes as test_prototypes
 
 UITableViewController = ObjCClass('UITableViewController')

@@ -47,6 +47,10 @@ title 部分を調整しようとしたけど、設定書くの面倒なので�
 - 深い理由はないが`__all__: list[str] = []` で、出口を制限
 
 
+## 一旦`UITableViewController` の挙動思い出す
+
+なんか、返り値で面倒だった記憶あるので、
+
 # 📝 2026/11/29
 
 https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
