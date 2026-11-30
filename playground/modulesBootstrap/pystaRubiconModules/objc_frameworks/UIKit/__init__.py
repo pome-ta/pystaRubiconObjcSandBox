@@ -25,4 +25,4 @@ from .UIWindow import (
 from .UIMenuElement import UIMenuElementAttributes
 from .UIButton import UIButtonType
 from .UITableView import UITableViewStyle
-
+from .UIListContentTextProperties import UIListContentTextAlignment
