@@ -41,7 +41,24 @@ from pyrubicon.objc import NSInteger  # types
 from objc_frameworks.Foundation import NSStringFromClass
 from objc_frameworks.UIKit import UIListContentTextAlignment
 
-
-from caseElement import CaseElement  # todo: 型呼び出し
+try:  # todo: `-m` 実行
+  from .caseElement import CaseElement  # use in Annotations
+except ImportError:  # todo: 単体実行
+  from caseElement import CaseElement  # use in Annotations
 
 from rbedge import pdbr
+
+__all__: list[str] = [
+  'BaseTableViewController',
+]
+
+
+UITableViewController = ObjCClass('UITableViewController')
+
+class BaseTableViewController(UITableViewController):
+  pass
+
+
+if __name__ == '__main__':
+  pass
+
