@@ -39,7 +39,7 @@ NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UITableViewController = ObjCClass('UITableViewController')
 
 
-class ButtonViewControllerTest(UITableViewController):
+class TestStoryboardButtonViewController(UITableViewController):
 
   testPrototypes: list = objc_property(object)
 
@@ -201,8 +201,9 @@ if __name__ == '__main__':
 
   table_style = UITableViewStyle.grouped
 
-  main_vc = ButtonViewControllerTest.alloc().initWithStyle_(table_style)
-  _title = NSStringFromClass(ButtonViewControllerTest)
+  main_vc = TestStoryboardButtonViewController.alloc().initWithStyle_(
+    table_style)
+  _title = NSStringFromClass(TestStoryboardButtonViewController)
   main_vc.navigationItem.title = _title
 
   #presentation_style = UIModalPresentationStyle.fullScreen
