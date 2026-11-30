@@ -22,6 +22,31 @@ test のになると、class 名がアホほど長くなり、実行インデッ
 
 title 部分を調整しようとしたけど、設定書くの面倒なのでペンディング（今後実装でやるの、、、）
 
+
+## 今までのも、まとめておかないと忘れる、、、
+
+ざっと書く
+
+
+- ボイラープレートとして、local modules をimport できる仕組み
+  - `bootstrap.py` で処理
+  - `-m` での実行や（主に）Pythonista3 の直接実行でも参照できるように
+  - pip を使わない前提
+  - ディレクトリ階層関係で、参照したいものが、兄弟ディレクトリ（の上階層）に出てくるため
+  - 大きなモノレポ的なイメージ
+- `from (py)rubicon.objc import ~` を基本（ドキュメントに則る）とする
+  - 何から持ってきてるか曖昧になるため`# api` と参照先をメモ
+  - 参照先ごとに行は分けている
+- `app` としてるが、今後（本番移行）では、`catalogApp` とかかな？
+- xcode で振り分けられるディレクトリ階層としている
+  - 単純フォルダやリポジトリのtree では、フラットとなる
+- Python 都合な処理は、`py_utils` ディレクトリ内に書く
+- storyboard 構築のものは、`storyboard_~.py` とし確認用（テスト）として、`test_storyboard_~.py` にて検証。
+  - `storyboard_~.py` 内は、一つ一つ構成として準備する感じ
+  - 構成物を`prototypes` へ配列として格納
+- 深い理由はないが`__all__: list[str] = []` で、出口を制限
+
+
 # 📝 2026/11/29
 
 https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
