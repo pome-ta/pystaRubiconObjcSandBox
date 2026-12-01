@@ -18,6 +18,7 @@ _ENTRY_PATTERN = re.compile(
 
 
 def _parse_strings(path: Path) -> dict[str, str]:
+  """`.strings` ファイルを読み込み、コメントを除外してキーと値の辞書を返す"""
   raw_text = path.read_text(encoding='utf-8')
   no_block_comments = re.sub(
     r'/\*.*?\*/',
@@ -32,9 +33,11 @@ def _parse_strings(path: Path) -> dict[str, str]:
 
 @cache
 def _load_table(path: Path = localizable_path) -> MappingProxyType[str, str]:
+  """指定パスの翻訳テーブルを一度だけ読み込み、読み取り専用辞書として返す"""
   return MappingProxyType(_parse_strings(path))
 
 
 def localizedString(key: str) -> str:
+  """指定されたキーに対応するローカライズ文字列を返す。未定義時は `key` を返す"""
   return _load_table().get(key, key)
 
