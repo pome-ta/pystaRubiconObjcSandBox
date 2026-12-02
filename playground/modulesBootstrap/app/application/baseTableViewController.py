@@ -1,19 +1,3 @@
-if __name__ == '__main__':
-  try:  # bootstrap for boilerplate to configure local modules
-    import bootstrap
-
-  except ModuleNotFoundError as e:
-    if (_TARGET_NAME := e.name) != 'bootstrap':
-      raise
-
-    import pathlib as _pathlib, runpy as _runpy
-
-    _runpy.run_path(
-      next(
-        filter(_pathlib.Path.is_file,
-               (_dir / f'{_TARGET_NAME}.py'
-                for _dir in _pathlib.Path(__file__).resolve().parents)),
-        f'{_TARGET_NAME} not found'))
 """
 See the LICENSE.txt file for this sample’s licensing information.
 
@@ -43,11 +27,13 @@ from pyrubicon.objc.api import NSString  # use in Annotations
 from objc_frameworks.Foundation import NSStringFromClass
 from objc_frameworks.UIKit import UIListContentTextAlignment
 
+from .caseElement import CaseElement  # use in Annotations
+'''
 try:  # `-m` 実行
   from .caseElement import CaseElement  # use in Annotations
 except ImportError:  # 単体実行
   from caseElement import CaseElement  # use in Annotations
-
+'''
 from rbedge import pdbr
 
 __all__: list[str] = [
@@ -57,7 +43,6 @@ __all__: list[str] = [
 UITableViewController = ObjCClass('UITableViewController')
 UITableViewHeaderFooterView = ObjCClass('UITableViewHeaderFooterView')
 UIListContentConfiguration = ObjCClass('UIListContentConfiguration')
-# xxx: 一旦`UITableViewController` の挙動思い出す
 
 
 class BaseTableViewController(UITableViewController):
@@ -113,8 +98,6 @@ class BaseTableViewController(UITableViewController):
     )
     #print(f'\t\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
-    # todo: 今後消す
-    self.navigationItem.title = NSStringFromClass(__class__)
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -181,30 +164,4 @@ class BaseTableViewController(UITableViewController):
       restype=None,
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
-
-
-if __name__ == '__main__':
-  from rbedge.app import App
-  from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
-
-  from controls.button.storyboard_buttonViewController import prototypes as test_prototypes
-  '''
-
-  table_style = UITableViewStyle.grouped
-
-  main_vc = BaseTableViewController.alloc().initWithStyle_(table_style)
-
-  #presentation_style = UIModalPresentationStyle.fullScreen
-  presentation_style = UIModalPresentationStyle.pageSheet
-
-  app = App.alloc().initWithViewController_(main_vc)
-  app.presentWithStyle_(presentation_style)
-
-  try:
-    import gc
-    gc.collect()
-  except Exception as e:
-    print('--- collect: error')
-    print(f'{e}')
-  '''
 

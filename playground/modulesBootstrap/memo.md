@@ -1,3 +1,41 @@
+# 📝 2026/12/01
+
+
+## `BaseTableViewController` 挙動
+
+テストしておきたい
+
+でも、結局継承するもんな
+
+
+### それまでに
+
+
+
+```
+app
+├── __main__.py
+├── application
+│   ├── __init__.py
+│   ├── baseTableViewController.py
+│   └── caseElement.py
+├── controls
+│   └── button
+│       ├── buttonViewController.py
+│       ├── storyboard_buttonViewController.py
+│       └── test_storyboard_buttonViewController.py
+└── py_utils
+    ├── add_prototype_decorator.py
+    ├── localizableStrings.py
+    └── storyboard_prototype.py
+
+
+```
+
+`buttonViewController.py` でテストするか。
+
+その後に、`ButtonViewController+Configs.swift` を分割できるか考えよう
+
 # 📝 2026/11/30
 
 ## モジュールのimport path
