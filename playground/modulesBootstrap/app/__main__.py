@@ -15,7 +15,17 @@ if __name__ == '__main__':
                 for _dir in _pathlib.Path(__file__).resolve().parents)),
         f'{_TARGET_NAME} not found'))
 
-from .main_app import main
+try:  # `-m` 実行
+  from .main_app import main
+except ImportError:  # 単体実行
+  from main_app import main
 
 main()
+
+try:
+  import gc
+  gc.collect()
+except Exception as e:
+  print('--- collect: error')
+  print(f'{e}')
 

@@ -216,14 +216,14 @@ def main():
   app = App.alloc().initWithViewController_(main_vc)
   app.presentWithStyle_(presentation_style)
 
+
+if __name__ == '__main__':
+  main()
+
   try:
     import gc
     gc.collect()
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
-
-
-if __name__ == '__main__':
-  main()
 
