@@ -6,7 +6,7 @@ __all__: list[str] = [
   '_setup',
 ]
 
-_SRC_DIR_NAME = 'app'
+_SRC_DIR_NAME = 'app'  # todo: 要書き換え（project 構成に依る）
 _MODULES_DIR_NAME = 'pystaRubiconModules'
 
 # 上に書いたディレクトリほど import 探索の優先度が高くなる

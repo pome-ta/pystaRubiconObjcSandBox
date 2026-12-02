@@ -1,3 +1,16 @@
+# 📝 2026/12/02
+
+## `UIKitCatalogCreatingAndCustomizingViewsAndControls/` のpath 持ってていいよな？
+
+[pystaUIKitCatalogChallenge/customToolbarViewController.py at fb76d557bf66505cc5ad5db2cb7e890fdf5fd06e · pome-ta/pystaUIKitCatalogChallenge · GitHub](https://github.com/pome-ta/pystaUIKitCatalogChallenge/blob/fb76d557bf66505cc5ad5db2cb7e890fdf5fd06e/customToolbarViewController.py#L92)
+
+こんな感じで、参照するのだもんね、、、
+
+
+```python
+    image_path = f'./UIKitCatalogCreatingAndCustomizingViewsAndControls/UIKitCatalog/Assets.xcassets/toolbar_background.imageset/toolbar_background_{scale}x.png'
+```
+
 # 📝 2026/12/01
 
 
@@ -301,7 +314,7 @@ __all__: list[str] = [
   '_setup',
 ]
 
-_SRC_DIR_NAME = 'app'
+_SRC_DIR_NAME = 'app'  # todo: 要書き換え(project 構成に依る)
 _MODULES_DIR_NAME = 'pystaRubiconModules'
 
 # 上に書いたディレクトリほど import 探索の優先度が高くなる
