@@ -3,15 +3,15 @@ from functools import cache
 from pathlib import Path
 from types import MappingProxyType
 
+from .project_paths import upstream_resources_path
+
 __all__ = [
   'localizedString',
 ]
 
-# todo: 決め打ち
-_TARGET_ROOT = Path(__file__).resolve().parents[2]
 _TARGET_URI = 'UIKitCatalogCreatingAndCustomizingViewsAndControls/UIKitCatalog/Base.lproj/Localizable.strings'
 
-localizable_path = _TARGET_ROOT / _TARGET_URI
+localizable_path = upstream_resources_path(_TARGET_URI)
 
 _ENTRY_PATTERN = re.compile(
   r'"(?P<key>(?:\\.|[^"\\])*)"\s*=\s*"(?P<value>(?:\\.|[^"\\])*)"\s*;')

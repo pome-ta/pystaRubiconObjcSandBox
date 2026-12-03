@@ -48,9 +48,13 @@ from pyrubicon.objc import (
 
 from application import baseTableViewController
 from controls.button.storyboard_buttonViewController import prototypes as test_prototypes
+from py_utils.localizableStrings import localizedString
+
+
 
 hoge = 1
 
 print('b')
+print(localizedString('MenuButtonsTitle'))
 
 
