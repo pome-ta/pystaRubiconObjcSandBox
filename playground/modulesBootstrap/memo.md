@@ -1,3 +1,16 @@
+# 📝 2026/12/03
+
+## `objc_frameworks/` で探すやつ
+
+現状は、`UIKit` のみ、今後必要に応じて追記（探す）
+
+### UIKit
+
+[objc2_ui_kit - Rust](https://docs.rs/objc2-ui-kit/latest/objc2_ui_kit/)
+
+バージョン固定どうしようかなぁ
+
+
 # 📝 2026/12/02
 
 ## `UIKitCatalogCreatingAndCustomizingViewsAndControls/` のpath 持ってていいよな？
