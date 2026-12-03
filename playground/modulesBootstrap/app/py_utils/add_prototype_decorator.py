@@ -1,6 +1,6 @@
 from functools import partial
 
-from typing import TypedDict, TypeVar  # todo: 型チェック
+from typing import TypedDict, TypeVar  # use in Annotations
 
 from .storyboard_prototype import PrototypeTableViewCell
 
