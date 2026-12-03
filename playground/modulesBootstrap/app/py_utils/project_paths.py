@@ -1,15 +1,32 @@
 from pathlib import Path
+from os import PathLike  # use in Annotations
 
-CURRENT_DIR = Path(__file__).resolve().parent
-TARGET_NAME = 'UIKitCatalogCreatingAndCustomizingViewsAndControls'
+__all__: list[str] = [
+  'upstream_resources_path',
+  'project_root_path',
+  'modules_root_path',
+]
 
-target_path = next(
-  (parent / target_name
-   for parent in current_dir.parents if (parent / target_name).is_dir()),
+_CURRENT_DIR = Path(__file__).resolve().parent
+_TARGET_DIR_NAME = 'UIKitCatalogCreatingAndCustomizingViewsAndControls'
+_MODULES_DIR_NAME = 'pystaRubiconModules'
+
+_target_path = next(
+  (parent / _TARGET_DIR_NAME
+   for parent in _CURRENT_DIR.parents if (parent / _TARGET_DIR_NAME).is_dir()),
   None,
 )
 
 
-def hoge(uri: str | Path) -> Path:
-  return Path(ROOT, uri)
+# xxx: `resource` か？しかし、呼び先でも`UIKitCatalogCreatingAndCustomizingViewsAndControls` は指定して欲しいので、一旦`resources`
+def upstream_resources_path(*args: str | PathLike[str]) -> Path:
+  return Path(_target_path.parent, *args)
+
+
+def project_root_path(*args: str | PathLike[str]) -> Path:
+  return Path(_target_path.parent, *args)
+
+
+def modules_root_path(*args: str | PathLike[str]) -> Path:
+  return Path(_target_path, _MODULES_DIR_NAME, *args)
 
