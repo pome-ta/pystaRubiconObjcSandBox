@@ -47,7 +47,7 @@ from pyrubicon.objc import (
   objc_id,
 )  # runtime
 
-from application import baseTableViewController
+from application.baseTableViewController import BaseTableViewController
 from controls.button.storyboard_buttonViewController import prototypes as test_prototypes
 from py_utils.localizableStrings import localizedString
 
@@ -77,8 +77,27 @@ class ButtonKind(Enum):
   buttonImageUpdateHandler = 'buttonImageUpdateHandler'
 
 
-hoge = 1
+class ButtonViewController(BaseTableViewController):
+  pass
 
-print('b')
-print(localizedString('MenuButtonsTitle'))
+if __name__ == '__main__':
 
+  from rbedge.app import App
+  from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
+
+  table_style = UITableViewStyle.grouped
+
+  main_vc = ButtonViewController.alloc().initWithStyle_(table_style)
+
+  #presentation_style = UIModalPresentationStyle.fullScreen
+  presentation_style = UIModalPresentationStyle.pageSheet
+
+  app = App.alloc().initWithViewController_(main_vc)
+  app.presentWithStyle_(presentation_style)
+
+  try:
+    import gc
+    gc.collect()
+  except Exception as e:
+    print('--- collect: error')
+    print(f'{e}')

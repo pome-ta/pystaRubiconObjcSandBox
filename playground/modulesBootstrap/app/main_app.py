@@ -32,7 +32,7 @@ from rbedge import pdbr
 
 from controls.button.storyboard_buttonViewController import prototypes as test_prototypes
 
-from controls.button.buttonViewController import hoge
+from controls.button.buttonViewController import ButtonViewController
 
 __all__: list[str] = [
   'main',
