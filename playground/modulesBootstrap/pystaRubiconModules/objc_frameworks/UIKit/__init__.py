@@ -3,7 +3,10 @@ from .UIGeometry import UIRectEdge
 from .UISceneDefinitions import UISceneActivationState
 from .UIViewController import UIModalPresentationStyle
 from .UIOrientation import UIDeviceOrientation, UIInterfaceOrientation
-from .UIDevice import UIDeviceOrientationDidChangeNotification
+from .UIDevice import (
+  UIDeviceOrientationDidChangeNotification,
+  UIUserInterfaceIdiom,
+)
 from .NSLayoutConstraint import UILayoutPriority
 from .UIView import UILayoutConstraintAxis, UIViewAutoresizing
 from .UIStackView import UIStackViewDistribution, UIStackViewAlignment
@@ -26,3 +29,4 @@ from .UIMenuElement import UIMenuElementAttributes
 from .UIButton import UIButtonType
 from .UITableView import UITableViewStyle
 from .UIListContentTextProperties import UIListContentTextAlignment
+

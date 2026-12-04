@@ -32,6 +32,7 @@ A view controller that demonstrates how to use `UIButton`.
 """
 
 import ctypes
+from enum import Enum
 
 from pyrubicon.objc import (
   Block,
@@ -51,10 +52,33 @@ from controls.button.storyboard_buttonViewController import prototypes as test_p
 from py_utils.localizableStrings import localizedString
 
 
+class ButtonKind(Enum):
+  buttonSystem = 'buttonSystem'
+  buttonDetailDisclosure = 'buttonDetailDisclosure'
+  buttonSystemAddContact = 'buttonSystemAddContact'
+  buttonClose = 'buttonClose'
+  buttonStyleGray = 'buttonStyleGray'
+  buttonStyleTinted = 'buttonStyleTinted'
+  buttonStyleFilled = 'buttonStyleFilled'
+  buttonCornerStyle = 'buttonCornerStyle'
+  buttonToggle = 'buttonToggle'
+  buttonTitleColor = 'buttonTitleColor'
+  buttonImage = 'buttonImage'
+  buttonAttrText = 'buttonAttrText'
+  buttonSymbol = 'buttonSymbol'
+  buttonLargeSymbol = 'buttonLargeSymbol'
+  buttonTextSymbol = 'buttonTextSymbol'
+  buttonSymbolText = 'buttonSymbolText'
+  buttonMultiTitle = 'buttonMultiTitle'
+  buttonBackground = 'buttonBackground'
+  addToCartButton = 'addToCartButton'
+  buttonUpdateActivityHandler = 'buttonUpdateActivityHandler'
+  buttonUpdateHandler = 'buttonUpdateHandler'
+  buttonImageUpdateHandler = 'buttonImageUpdateHandler'
+
 
 hoge = 1
 
 print('b')
 print(localizedString('MenuButtonsTitle'))
-
 
