@@ -112,7 +112,7 @@ class BaseTableViewController(UITableViewController):
         ctypes.c_bool,
       ],
     )
-    #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
+    print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:
@@ -179,6 +179,7 @@ class BaseTableViewController(UITableViewController):
   @objc_method
   def numberOfSectionsInTableView_(self, tableView: ObjCInstance) -> NSInteger:
     print('n')
+    print(len(self.testCells))
     return len(self.testCells)
 
   @objc_method

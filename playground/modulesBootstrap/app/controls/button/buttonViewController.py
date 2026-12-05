@@ -108,14 +108,12 @@ class ButtonViewController(BaseTableViewController):
     if self is None:
       return None
 
-    '''
     [
       self.tableView.registerClass(
         prototype['cellClass'],
         forCellReuseIdentifier=prototype['identifier'],
       ) for prototype in test_prototypes
     ]
-    '''
 
     return self
 
@@ -140,21 +138,93 @@ class ButtonViewController(BaseTableViewController):
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
+    hoge = CaseElement.alloc().initWithTitle(
+      localizedString('AddContactTitle'),
+      cellID=ButtonKind.buttonSystemAddContact.value,
+      configHandlerName='configureSystemContactAddButton:',
+    )
+    self.testCells.addObject_(hoge)
     '''
-
     self.testCells.addObjectsFromArray_([
       CaseElement.alloc().initWithTitle(
-        localizedString('DefaultTitle'),
-        cellID=ButtonKind.buttonSystem.value,
-        configHandlerName='configureSystemTextButton:',
+        localizedString('AddContactTitle'),
+        cellID=ButtonKind.buttonSystemAddContact.value,
+        configHandlerName='configureSystemContactAddButton:',
       ),
+      
       CaseElement.alloc().initWithTitle(
         localizedString('DetailDisclosureTitle'),
         cellID=ButtonKind.buttonDetailDisclosure.value,
         configHandlerName='configureSystemDetailDisclosureButton:',
       ),
+      
     ])
     '''
+
+  @objc_method
+  def viewWillAppear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewWillAppear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
+
+  @objc_method
+  def viewDidAppear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewDidAppear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
+
+  @objc_method
+  def viewWillDisappear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewWillDisappear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
+
+  @objc_method
+  def viewDidDisappear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewDidDisappear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewDidDisappear_')
+  @objc_method
+  def didReceiveMemoryWarning(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'didReceiveMemoryWarning',
+      restype=None,
+    )
+    print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
 
 if __name__ == '__main__':
