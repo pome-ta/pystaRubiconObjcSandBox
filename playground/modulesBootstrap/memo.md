@@ -4,12 +4,9 @@
 
 [run check · pome-ta/pystaRubiconObjcSandBox@4907767 · GitHub](https://github.com/pome-ta/pystaRubiconObjcSandBox/commit/490776773ca9818bc2d81ad06787aa695f286ca8)
 
-
 `centeredHeaderView` は、使わず素で出す。
 
-
 `buttonViewController.py` で:
-
 
 ```python
     self.testCells.addObjectsFromArray_([
@@ -34,8 +31,6 @@
 
 で、出す。
 
-
-
 ```python
     [
       self.tableView.registerClass(
@@ -48,9 +43,6 @@
 を、`init` あたりで呼んでしまってるから、要調整。
 ここでは、その時のpush のURL を指定してるので、直すのが面倒なのでそのままにしちゃいます。
 
-
-
-
 ### 事前準備
 
 モジュールとしての事前準備
@@ -60,7 +52,6 @@
 - [py_utils/project_paths.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/py_utils/project_paths.py)
 - [py_utils/storyboard_prototype.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/py_utils/storyboard_prototype.py)
 
-
 継承させて実行
 
 - [controls/button/buttonViewController.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/controls/button/buttonViewController.py)
@@ -68,8 +59,98 @@
 いまのところキモい所はないが、`CaseElement` の、`configHandlerName` の呼び方が次の山場か？
 
 
-# 📝 2026/12/04
+### ディレクトリ階層整理
 
+```
+.app
+├── __main__.py
+├── application
+│   ├── __init__.py
+│   ├── baseTableViewController.py
+│   └── caseElement.py
+├── controls
+│   └── button
+│       ├── buttonViewController.py
+│       ├── storyboard_buttonViewController.py
+│       └── test_storyboard_buttonViewController.py
+├── main_app.py
+└── py_utils
+    ├── add_prototype_decorator.py
+    ├── localizableStrings.py
+    ├── project_paths.py
+    └── storyboard_prototype.py
+```
+
+## まずは、`configHandlerName` の処理かな
+
+`centeredHeaderView` は一旦ペンディング。
+
+ボタンが押された時の処理のおさらい
+
+
+### `baseTableViewController.py` 側
+
+```python
+  @objc_method
+  def tableView_cellForRowAtIndexPath_(self, tableView,
+                                       indexPath) -> ObjCInstance:
+
+    cellTest = self.testCells[indexPath.section]
+    cell = tableView.dequeueReusableCellWithIdentifier_forIndexPath_(
+      cellTest.cellID, indexPath)
+
+    if (view := cellTest.targetView(cell)):
+      configHandlerName = str(cellTest.configHandlerName)
+
+      self.performSelector_withObject_(SEL(configHandlerName), view)
+
+    return cell
+```
+
+```py
+    if (view := cellTest.targetView(cell)):
+      configHandlerName = str(cellTest.configHandlerName)
+
+      self.performSelector_withObject_(SEL(configHandlerName), view)
+```
+
+
+
+ここについて、
+
+
+```python
+# ハンドラが void（戻り値なし）の場合 — 設定系メソッドならたぶんこれ  
+send_message(self, SEL(configHandlerName), view, restype=None, argtypes=[objc_id])  
+  
+# ハンドラが id を返す場合  
+send_message(self, SEL(configHandlerName), view, restype=objc_id, argtypes=[objc_id])
+```
+
+これを試すか？
+
+`CaseElement` 内で、`SEL` を持たせるようにするか？
+メソッドとして、`.configHandler_` を持たせて`view` を読ませる？
+
+
+`CaseElement` で、そもそも持っている`view` を出して、変数として得てまた渡すのか？
+Gemini くんは、
+
+```objc
+// BaseTableViewController.m の tableView:cellForRowAtIndexPath: 内イメージ
+UIView *target = [element targetView:cell];
+if (target != nil && [self respondsToSelector:element.configSelector]) {
+    IMP imp = [self methodForSelector:element.configSelector];
+    void (*func)(id, SEL, UIView *) = (void *)imp;
+    func(self, element.configSelector, target);
+}
+```
+
+と、セレクタを作るらしい。。。
+
+
+
+# 📝 2026/12/04
 
 ## `BaseTableViewController(UITableViewController)` について考える
 
@@ -83,7 +164,6 @@
 
 `__init__.py` 更新だるいから、`*` か？
 となると、いよいよどこになにがあるかわからんくなる？
-
 
 ```py
 __all__: list[str] = [
@@ -99,12 +179,9 @@ __all__: list[str] = [
 
 慣例的に`__main__.py` では、`if __name__ == '__main__':` を使わないらしい。
 
-
 ## ファイルごとのimport の書き方
 
-
 単体実行中を想定してない場合（概ね、ボイラープレートが無い）と、対象import ファイルが近い場合は、`.` でimport
-
 
 と、いまはしておく
 
@@ -120,7 +197,6 @@ __all__: list[str] = [
 
 バージョン固定どうしようかなぁ
 
-
 # 📝 2026/12/02
 
 ## `UIKitCatalogCreatingAndCustomizingViewsAndControls/` のpath 持ってていいよな？
@@ -129,13 +205,11 @@ __all__: list[str] = [
 
 こんな感じで、参照するのだもんね、、、
 
-
 ```python
     image_path = f'./UIKitCatalogCreatingAndCustomizingViewsAndControls/UIKitCatalog/Assets.xcassets/toolbar_background.imageset/toolbar_background_{scale}x.png'
 ```
 
 # 📝 2026/12/01
-
 
 ## `BaseTableViewController` 挙動
 
@@ -143,24 +217,21 @@ __all__: list[str] = [
 
 でも、結局継承するもんな
 
-
 ### それまでに
 
-
-
 ```
-app
+app
 ├── __main__.py
-├── application
+├── application
 │   ├── __init__.py
 │   ├── baseTableViewController.py
 │   └── caseElement.py
-├── controls
-│   └── button
+├── controls
+│   └── button
 │       ├── buttonViewController.py
 │       ├── storyboard_buttonViewController.py
 │       └── test_storyboard_buttonViewController.py
-└── py_utils
+└── py_utils
     ├── add_prototype_decorator.py
     ├── localizableStrings.py
     └── storyboard_prototype.py
@@ -184,11 +255,9 @@ __all__: list[str] = [
 `.` って、そのディレクトリ名を省略しているだけ。
 ボイラープレートで、path の追加をしている。
 
-
 `app.controls.button.test_storyboard_buttonViewController`
 
 `try` で、`ImportError` 取り回ししてみけるけど、必須で書くことは忘れそう
-
 
 ## タイトルのサイズ
 
@@ -196,11 +265,9 @@ test のになると、class 名がアホほど長くなり、実行インデッ
 
 title 部分を調整しようとしたけど、設定書くの面倒なのでペンディング（今後実装でやるの、、、）
 
-
 ## 今までのも、まとめておかないと忘れる、、、
 
 ざっと書く
-
 
 - ボイラープレートとして、local modules をimport できる仕組み
   - `bootstrap.py` で処理
@@ -220,7 +287,6 @@ title 部分を調整しようとしたけど、設定書くの面倒なので�
   - 構成物を`prototypes` へ配列として格納
 - 深い理由はないが`__all__: list[str] = []` で、出口を制限
 
-
 ## 一旦`UITableViewController` の挙動思い出す
 
 なんか、返り値で面倒だった記憶あるので、
@@ -230,15 +296,12 @@ title 部分を調整しようとしたけど、設定書くの面倒なので�
 https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
 [UIKit Catalog: Creating and customizing views and controls | Apple Developer Documentation](https://developer.apple.com/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc)
 
-
 [ja | UIKit Catalog: Creating and customizing views and controls | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc)
 https://developer.apple.com/jp/documentation/uikit/uikit-catalog-creating-and-customizing-views-and-controls?language=objc
-
 
 storyboard は多分、、おけ、、、
 
 `BaseTableViewController` か、、、
-
 
 ## ディレクトリ
 
@@ -386,7 +449,6 @@ UIKitCatalog
 `/objc_frameworks/UIKit/__init__.py` とかの、参照とかってこれでいいんかな？
 中身は、`.hoge` として呼んでるけど、、、
 
-
 ## いつも忘れる
 
 Pythonista3 改行させない
@@ -395,7 +457,6 @@ Pythonista3 改行させない
 # yapf: disable
 # yapf: enable
 ```
-
 
 1行なら、`disable` だけでも
 
@@ -406,7 +467,6 @@ Pythonista3 改行させない
 ## プロジェクト内module の取得
 
 一旦これで着地かな？
-
 
 ### 概要というか、意図というか、、、
 
@@ -420,13 +480,9 @@ Pythonista3 改行させない
 - 実行ファイル側のボイラープレートをできるだけ簡素にする
   - 何をしてるのか？は、判断できる程度に
 
-
-
-
 ### コード
 
 #### `./bootstrap.py`
-
 
 ```python
 # 当ファイルを起点にlocal modules のpath を通す
@@ -466,7 +522,6 @@ _setup()
 
 ```
 
-
 #### 実行したいファイルの先頭
 
 ```python
@@ -489,14 +544,12 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 ```
 
-
 # 📝 2026/11/09
 
 いや、root ディレクトリに`bootstrap.py` は、意味なさすぎ？
 わざわざトップに顔を出す必要あるか？
 
 a-shell で、`python -m app` 実行すると、親ディレクトリを拾う。
-
 
 ```
 hoge
@@ -519,7 +572,6 @@ sys.path:
 
 ```
 
-
 ```
 hoge
 file_path:
@@ -540,8 +592,6 @@ sys.path:
 /private/var/containers/Bundle/Application//a-Shell-mini.app/Library/lib/python3.13/site-packages
 
 ```
-
-
 
 ```
 hoge
@@ -568,7 +618,6 @@ sys.path:
 
 
 ```
-
 
 # 📝 2026/11/08
 

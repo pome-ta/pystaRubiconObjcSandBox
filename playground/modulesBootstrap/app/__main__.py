@@ -28,4 +28,3 @@ try:
 except Exception as e:
   print('--- collect: error')
   print(f'{e}')
-

@@ -192,4 +192,3 @@ class BaseTableViewController(UITableViewController):
     )
 
     return cell
-
