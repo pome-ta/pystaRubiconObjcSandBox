@@ -14,7 +14,6 @@ from pyrubicon.objc import (
   objc_method,
   objc_property,
 )  # api
-from pyrubicon.objc.api import NSString  # use in Annotations
 from pyrubicon.objc import (
   SEL,
   objc_id,
@@ -98,7 +97,6 @@ class BaseTableViewController(UITableViewController):
       restype=None,
     )
     #print(f'\t\t{NSStringFromClass(__class__)}: viewDidLoad')
-    # --- Navigation
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -170,21 +168,20 @@ class BaseTableViewController(UITableViewController):
   @objc_method
   def tableView_numberOfRowsInSection_(
     self,
-    tableView: ObjCInstance,
+    tableView,
     section: NSInteger,
   ) -> NSInteger:
     return 1
 
   @objc_method
-  def numberOfSectionsInTableView_(self, tableView: ObjCInstance) -> NSInteger:
-    print('n')
+  def numberOfSectionsInTableView_(self, tableView) -> NSInteger:
     return len(self.testCells)
 
   @objc_method
   def tableView_cellForRowAtIndexPath_(
     self,
-    tableView: ObjCInstance,
-    indexPath: ObjCInstance,
+    tableView,
+    indexPath,
   ) -> ObjCInstance:
 
     cellTest = self.testCells[indexPath.section]

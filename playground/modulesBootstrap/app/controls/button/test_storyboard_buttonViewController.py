@@ -44,7 +44,7 @@ UITableViewController = ObjCClass('UITableViewController')
 
 class TestButtonViewController(UITableViewController):
 
-  testPrototypes: list = objc_property(object)
+  testPrototypes: ObjCInstance | list = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -83,11 +83,6 @@ class TestButtonViewController(UITableViewController):
       restype=None,
     )
     #print(f'{NSStringFromClass(__class__)}: loadView')
-    [
-      self.tableView.registerClass_forCellReuseIdentifier_(
-        prototype['cellClass'], prototype['identifier'])
-      for prototype in self.testPrototypes
-    ]
 
   @objc_method
   def viewDidLoad(self) -> None:
@@ -104,9 +99,15 @@ class TestButtonViewController(UITableViewController):
 
     self.navigationController.navigationBar.prefersLargeTitles = True
 
-    #pdbr.state(self.navigationController.navigationBar.prefersLargeTitles)
     # --- View
     self.view.backgroundColor = UIColor.systemDarkRedColor()
+
+    # --- table
+    [
+      self.tableView.registerClass_forCellReuseIdentifier_(
+        prototype['cellClass'], prototype['identifier'])
+      for prototype in self.testPrototypes
+    ]
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:

@@ -1,19 +1,3 @@
-if __name__ == '__main__':
-  try:  # bootstrap for boilerplate to configure local modules
-    import bootstrap
-
-  except ModuleNotFoundError as e:
-    if (_TARGET_NAME := e.name) != 'bootstrap':
-      raise
-
-    import pathlib as _pathlib, runpy as _runpy
-
-    _runpy.run_path(
-      next(
-        filter(_pathlib.Path.is_file,
-               (_dir / f'{_TARGET_NAME}.py'
-                for _dir in _pathlib.Path(__file__).resolve().parents)),
-        f'{_TARGET_NAME} not found'))
 """
 See the LICENSE.txt file for this sample’s licensing information.
 
@@ -28,11 +12,11 @@ from pyrubicon.objc import (
   objc_method,
   objc_property,
 )  # api
-from pyrubicon.objc.api import NSString  # use in Annotations
 from pyrubicon.objc import (
   objc_id,
   send_super,
 )  # runtime
+from pyrubicon.objc.api import NSString  # use in Annotations
 
 from objc_frameworks.Foundation import NSStringFromClass
 
@@ -61,9 +45,9 @@ class CaseElement(NSObject):
   @objc_method
   def initWithTitle_cellID_configHandlerName_(
     self,
-    title: ObjCInstance,
-    cellID: ObjCInstance,
-    configHandlerName: ObjCInstance,
+    title,
+    cellID,
+    configHandlerName,
   ) -> ObjCInstance:
     self = ObjCInstance(send_super(
       __class__,
@@ -85,15 +69,4 @@ class CaseElement(NSObject):
   @objc_method
   def targetView_(self, cell) -> ObjCInstance:
     return cell.contentView.subviews()[0] if cell is not None else None
-
-
-if __name__ == '__main__':
-  #hoge = CaseElement.alloc().initWithTitle_cellID_configHandlerName_('a', 'b', 'c')
-  hoge = CaseElement.alloc().initWithTitle(
-    'a',
-    cellID='b',
-    configHandlerName='c',
-  )
-
-  #pdbr.state(hoge)
 

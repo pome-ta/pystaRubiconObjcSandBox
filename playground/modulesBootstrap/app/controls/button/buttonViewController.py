@@ -57,6 +57,7 @@ from py_utils.localizableStrings import localizedString
 
 from rbedge import pdbr
 
+
 # 各ボタンのテーブルビューセルに対するセル識別子
 class ButtonKind(Enum):
   buttonSystem = 'buttonSystem'
@@ -84,7 +85,7 @@ class ButtonKind(Enum):
 
 
 class ButtonViewController(BaseTableViewController):
-  
+
   # MARK: - Properties
   # "Add to Cart" Button
   cartItemCount: NSInteger | int = objc_property(NSInteger)
@@ -113,13 +114,6 @@ class ButtonViewController(BaseTableViewController):
       return None
 
     self.cartItemCount = 0
-    
-    [
-      self.tableView.registerClass(
-        prototype['cellClass'],
-        forCellReuseIdentifier=prototype['identifier'],
-      ) for prototype in test_prototypes
-    ]
 
     return self
 
@@ -145,6 +139,14 @@ class ButtonViewController(BaseTableViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
 
+    [
+      self.tableView.registerClass(
+        prototype['cellClass'],
+        forCellReuseIdentifier=prototype['identifier'],
+      ) for prototype in test_prototypes
+    ]
+
+    # --- View
     self.testCells.addObjectsFromArray_([
       CaseElement.alloc().initWithTitle(
         localizedString('AddContactTitle'),
@@ -227,6 +229,25 @@ class ButtonViewController(BaseTableViewController):
       restype=None,
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
+
+  # --- extension
+  # xxx: extension 別にしたい
+  @objc_method
+  def configureSystemContactAddButton_(self, button):
+    button.addTarget_action_forControlEvents_(
+      self,
+      SEL('buttonClicked:'),
+      UIControlEvents.touchUpInside,
+    )
+
+  # MARK: - Button Actions
+  @objc_method
+  def buttonClicked_(self, sender) -> None:
+    print(f'Button was clicked.{sender}')
+
+  @objc_method
+  def toggleButtonClicked_(self, sender) -> None:
+    print(f'Toggle action: {sender}')
 
 
 if __name__ == '__main__':

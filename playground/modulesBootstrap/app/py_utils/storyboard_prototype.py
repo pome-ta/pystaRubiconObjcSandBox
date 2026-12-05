@@ -64,7 +64,7 @@ class PrototypeTableViewCell(UITableViewCell):
 
   # --- layout
   @objc_method
-  def addSubviewWithLayout_(self, subView: ObjCInstance) -> None:
+  def addSubviewWithLayout_(self, subView) -> None:
     # 要素（`subView`）をcontentView に追加設定と、layout の仮確定
     # layout の詳細設定は、`overrideCell` 内の、`self.addSubviewWithLayout_` を呼んだ後に行う
     self.contentView.addSubview_(subView)

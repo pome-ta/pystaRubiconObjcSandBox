@@ -1,3 +1,73 @@
+# 📝 2026/12/05
+
+## つづき（`BaseTableViewController(UITableViewController)` について考える）
+
+[run check · pome-ta/pystaRubiconObjcSandBox@4907767 · GitHub](https://github.com/pome-ta/pystaRubiconObjcSandBox/commit/490776773ca9818bc2d81ad06787aa695f286ca8)
+
+
+`centeredHeaderView` は、使わず素で出す。
+
+
+`buttonViewController.py` で:
+
+
+```python
+    self.testCells.addObjectsFromArray_([
+      CaseElement.alloc().initWithTitle(
+        localizedString('AddContactTitle'),
+        cellID=ButtonKind.buttonSystemAddContact.value,
+        configHandlerName='configureSystemContactAddButton:',
+      ),
+      CaseElement.alloc().initWithTitle(
+        localizedString('DetailDisclosureTitle'),
+        cellID=ButtonKind.buttonDetailDisclosure.value,
+        configHandlerName='configureSystemDetailDisclosureButton:',
+      ),
+      CaseElement.alloc().initWithTitle(
+        localizedString('GrayTitle'),
+        cellID=ButtonKind.buttonStyleGray.value,
+        configHandlerName='configureStyleGrayButton:',
+      ),
+    ])
+
+```
+
+で、出す。
+
+
+
+```python
+    [
+      self.tableView.registerClass(
+        prototype['cellClass'],
+        forCellReuseIdentifier=prototype['identifier'],
+      ) for prototype in test_prototypes
+    ]
+```
+
+を、`init` あたりで呼んでしまってるから、要調整。
+ここでは、その時のpush のURL を指定してるので、直すのが面倒なのでそのままにしちゃいます。
+
+
+
+
+### 事前準備
+
+モジュールとしての事前準備
+
+- [py_utils/add_prototype_decorator.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/py_utils/add_prototype_decorator.py)
+- [py_utils/localizableStrings.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/py_utils/localizableStrings.py)
+- [py_utils/project_paths.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/py_utils/project_paths.py)
+- [py_utils/storyboard_prototype.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/py_utils/storyboard_prototype.py)
+
+
+継承させて実行
+
+- [controls/button/buttonViewController.py](https://github.com/pome-ta/pystaRubiconObjcSandBox/blob/490776773ca9818bc2d81ad06787aa695f286ca8/playground/modulesBootstrap/app/controls/button/buttonViewController.py)
+
+いまのところキモい所はないが、`CaseElement` の、`configHandlerName` の呼び方が次の山場か？
+
+
 # 📝 2026/12/04
 
 
