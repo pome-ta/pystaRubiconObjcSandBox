@@ -173,13 +173,11 @@ class BaseTableViewController(UITableViewController):
     tableView: ObjCInstance,
     section: NSInteger,
   ) -> NSInteger:
-    print('i')
     return 1
 
   @objc_method
   def numberOfSectionsInTableView_(self, tableView: ObjCInstance) -> NSInteger:
     print('n')
-    print(len(self.testCells))
     return len(self.testCells)
 
   @objc_method
@@ -188,7 +186,6 @@ class BaseTableViewController(UITableViewController):
     tableView: ObjCInstance,
     indexPath: ObjCInstance,
   ) -> ObjCInstance:
-    print('y')
 
     cellTest = self.testCells[indexPath.section]
 

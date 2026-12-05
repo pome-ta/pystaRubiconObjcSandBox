@@ -57,7 +57,7 @@ from py_utils.localizableStrings import localizedString
 
 from rbedge import pdbr
 
-
+# 各ボタンのテーブルビューセルに対するセル識別子
 class ButtonKind(Enum):
   buttonSystem = 'buttonSystem'
   buttonDetailDisclosure = 'buttonDetailDisclosure'
@@ -84,6 +84,10 @@ class ButtonKind(Enum):
 
 
 class ButtonViewController(BaseTableViewController):
+  
+  # MARK: - Properties
+  # "Add to Cart" Button
+  cartItemCount: NSInteger | int = objc_property(NSInteger)
 
   @objc_method
   def dealloc(self) -> None:
@@ -108,6 +112,8 @@ class ButtonViewController(BaseTableViewController):
     if self is None:
       return None
 
+    self.cartItemCount = 0
+    
     [
       self.tableView.registerClass(
         prototype['cellClass'],
@@ -138,28 +144,24 @@ class ButtonViewController(BaseTableViewController):
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
-    hoge = CaseElement.alloc().initWithTitle(
-      localizedString('AddContactTitle'),
-      cellID=ButtonKind.buttonSystemAddContact.value,
-      configHandlerName='configureSystemContactAddButton:',
-    )
-    self.testCells.addObject_(hoge)
-    '''
+
     self.testCells.addObjectsFromArray_([
       CaseElement.alloc().initWithTitle(
         localizedString('AddContactTitle'),
         cellID=ButtonKind.buttonSystemAddContact.value,
         configHandlerName='configureSystemContactAddButton:',
       ),
-      
       CaseElement.alloc().initWithTitle(
         localizedString('DetailDisclosureTitle'),
         cellID=ButtonKind.buttonDetailDisclosure.value,
         configHandlerName='configureSystemDetailDisclosureButton:',
       ),
-      
+      CaseElement.alloc().initWithTitle(
+        localizedString('GrayTitle'),
+        cellID=ButtonKind.buttonStyleGray.value,
+        configHandlerName='configureStyleGrayButton:',
+      ),
     ])
-    '''
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:

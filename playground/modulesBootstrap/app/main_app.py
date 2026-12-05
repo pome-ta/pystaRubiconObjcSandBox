@@ -28,26 +28,27 @@ from pyrubicon.objc import NSInteger  # types
 
 from objc_frameworks.Foundation import NSStringFromClass
 
-from rbedge import pdbr
 
-from controls.button.storyboard_buttonViewController import prototypes as test_prototypes
+
+
 
 from controls.button.buttonViewController import ButtonViewController
+
+
+from rbedge import pdbr
 
 __all__: list[str] = [
   'main',
 ]
 
-UITableViewController = ObjCClass('UITableViewController')
-UITableViewCell = ObjCClass('UITableViewCell')
+
 UIColor = ObjCClass('UIColor')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
-UITableViewController = ObjCClass('UITableViewController')
 
 
-class ButtonViewControllerTest(UITableViewController):
 
-  testPrototypes: list = objc_property(object)
+class ButtonViewControllerTest(ButtonViewController):
+
 
   @objc_method
   def dealloc(self) -> None:
@@ -72,9 +73,6 @@ class ButtonViewControllerTest(UITableViewController):
     if self is None:
       return None
 
-    self.testPrototypes = test_prototypes if isinstance(
-      test_prototypes, list) else [test_prototypes]
-
     return self
 
   @objc_method
@@ -86,11 +84,7 @@ class ButtonViewControllerTest(UITableViewController):
       restype=None,
     )
     #print(f'{NSStringFromClass(__class__)}: loadView')
-    [
-      self.tableView.registerClass_forCellReuseIdentifier_(
-        prototype['cellClass'], prototype['identifier'])
-      for prototype in self.testPrototypes
-    ]
+
 
   @objc_method
   def viewDidLoad(self) -> None:
@@ -173,31 +167,7 @@ class ButtonViewControllerTest(UITableViewController):
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
-  # --- UITableViewDataSource
-  @objc_method
-  def tableView_numberOfRowsInSection_(
-    self,
-    tableView,
-    section: NSInteger,
-  ) -> NSInteger:
 
-    return len(self.testPrototypes)
-
-  @objc_method
-  def tableView_cellForRowAtIndexPath_(
-    self,
-    tableView,
-    indexPath,
-  ) -> ObjCInstance:
-
-    identifier = self.testPrototypes[indexPath.row]['identifier']
-
-    cell = tableView.dequeueReusableCellWithIdentifier(
-      identifier,
-      forIndexPath=indexPath,
-    )
-
-    return cell
 
 
 def main():
