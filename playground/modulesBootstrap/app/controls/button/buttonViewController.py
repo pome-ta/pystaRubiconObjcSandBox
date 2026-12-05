@@ -46,9 +46,10 @@ from pyrubicon.objc import (
   send_super,
   objc_id,
 )  # runtime
+from pyrubicon.objc import NSInteger  # types  # use in Annotations
 
 from objc_frameworks.Foundation import NSStringFromClass
-from pyrubicon.objc import NSInteger  # types  # use in Annotations
+from objc_frameworks.UIKit import UIControlEvents
 
 from application.baseTableViewController import BaseTableViewController
 from application.caseElement import CaseElement
@@ -233,11 +234,11 @@ class ButtonViewController(BaseTableViewController):
   # --- extension
   # xxx: extension 別にしたい
   @objc_method
-  def configureSystemContactAddButton_(self, button):
-    button.addTarget_action_forControlEvents_(
+  def configureSystemContactAddButton_(self, button) -> None:
+    button.addTarget(
       self,
-      SEL('buttonClicked:'),
-      UIControlEvents.touchUpInside,
+      action=SEL('buttonClicked:'),
+      forControlEvents=UIControlEvents.touchUpInside,
     )
 
   # MARK: - Button Actions
