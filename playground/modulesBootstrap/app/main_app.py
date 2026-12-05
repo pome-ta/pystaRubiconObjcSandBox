@@ -28,12 +28,7 @@ from pyrubicon.objc import NSInteger  # types
 
 from objc_frameworks.Foundation import NSStringFromClass
 
-
-
-
-
 from controls.button.buttonViewController import ButtonViewController
-
 
 from rbedge import pdbr
 
@@ -41,14 +36,11 @@ __all__: list[str] = [
   'main',
 ]
 
-
 UIColor = ObjCClass('UIColor')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 
 
-
 class ButtonViewControllerTest(ButtonViewController):
-
 
   @objc_method
   def dealloc(self) -> None:
@@ -84,7 +76,6 @@ class ButtonViewControllerTest(ButtonViewController):
       restype=None,
     )
     #print(f'{NSStringFromClass(__class__)}: loadView')
-
 
   @objc_method
   def viewDidLoad(self) -> None:
@@ -166,8 +157,6 @@ class ButtonViewControllerTest(ButtonViewController):
       restype=None,
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
-
-
 
 
 def main():
