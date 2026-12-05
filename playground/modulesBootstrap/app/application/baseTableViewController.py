@@ -20,8 +20,8 @@ from pyrubicon.objc import (
   objc_id,
   send_super,
 )  # runtime
-from pyrubicon.objc import NSInteger  # types
 
+from pyrubicon.objc import NSInteger  # types  # use in Annotations
 from pyrubicon.objc.api import NSString  # use in Annotations
 
 from objc_frameworks.Foundation import NSStringFromClass
@@ -74,6 +74,7 @@ class BaseTableViewController(UITableViewController):
     if self is None:
       return None
 
+    self.testCells = []
     self.headerFooterViewIdentifier = 'customHeaderFooterView'
 
     return self
@@ -164,4 +165,36 @@ class BaseTableViewController(UITableViewController):
       restype=None,
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
+
+  # MARK: - UITableViewDataSource
+  @objc_method
+  def tableView_numberOfRowsInSection_(
+    self,
+    tableView: ObjCInstance,
+    section: NSInteger,
+  ) -> NSInteger:
+    print('i')
+    return 1
+
+  @objc_method
+  def numberOfSectionsInTableView_(self, tableView: ObjCInstance) -> NSInteger:
+    print('n')
+    return len(self.testCells)
+
+  @objc_method
+  def tableView_cellForRowAtIndexPath_(
+    self,
+    tableView: ObjCInstance,
+    indexPath: ObjCInstance,
+  ) -> ObjCInstance:
+    print('y')
+
+    cellTest = self.testCells[indexPath.section]
+
+    cell = tableView.dequeueReusableCellWithIdentifier(
+      cellTest.cellID,
+      forIndexPath=indexPath,
+    )
+
+    return cell
 

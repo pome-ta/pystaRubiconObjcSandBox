@@ -1,3 +1,43 @@
+# 📝 2026/12/04
+
+
+## `BaseTableViewController(UITableViewController)` について考える
+
+- UITableViewController の理解
+  - [UITableViewController | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uitableviewcontroller?language=objc)
+- `tableView_cellForRowAtIndexPath_` 内
+  - `self.performSelector_withObject_(SEL(configHandlerName), view)`
+  - 再検討
+
+## `objc_frameworks/` まわり
+
+`__init__.py` 更新だるいから、`*` か？
+となると、いよいよどこになにがあるかわからんくなる？
+
+
+```py
+__all__: list[str] = [
+  ,
+]
+```
+
+一旦ペンディングしておくか
+
+## `__main__.py` は、、、
+
+`-m` 実行は、import パスの確認でもあるのだけど、`-m __main__` が怒られるから、`main_app.py` を用意。
+
+慣例的に`__main__.py` では、`if __name__ == '__main__':` を使わないらしい。
+
+
+## ファイルごとのimport の書き方
+
+
+単体実行中を想定してない場合（概ね、ボイラープレートが無い）と、対象import ファイルが近い場合は、`.` でimport
+
+
+と、いまはしておく
+
 # 📝 2026/12/03
 
 ## `objc_frameworks/` で探すやつ

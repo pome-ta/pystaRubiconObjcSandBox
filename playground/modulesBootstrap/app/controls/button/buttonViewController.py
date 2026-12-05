@@ -47,9 +47,15 @@ from pyrubicon.objc import (
   objc_id,
 )  # runtime
 
+from objc_frameworks.Foundation import NSStringFromClass
+from pyrubicon.objc import NSInteger  # types  # use in Annotations
+
 from application.baseTableViewController import BaseTableViewController
+from application.caseElement import CaseElement
 from controls.button.storyboard_buttonViewController import prototypes as test_prototypes
 from py_utils.localizableStrings import localizedString
+
+from rbedge import pdbr
 
 
 class ButtonKind(Enum):
@@ -78,7 +84,78 @@ class ButtonKind(Enum):
 
 
 class ButtonViewController(BaseTableViewController):
-  pass
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
+
+  @objc_method
+  def initWithStyle_(self, style: NSInteger) -> ObjCInstance:
+    self = ObjCInstance(
+      send_super(
+        __class__,
+        self,
+        'initWithStyle:',
+        style,
+        restype=objc_id,
+        argtypes=[
+          NSInteger,
+        ],
+      ))
+    #print(f'\t{NSStringFromClass(__class__)}: initWithStyle_')
+    if self is None:
+      return None
+
+    '''
+    [
+      self.tableView.registerClass(
+        prototype['cellClass'],
+        forCellReuseIdentifier=prototype['identifier'],
+      ) for prototype in test_prototypes
+    ]
+    '''
+
+    return self
+
+  @objc_method
+  def loadView(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'loadView',
+      restype=None,
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: loadView')
+
+  @objc_method
+  def viewDidLoad(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewDidLoad',
+      restype=None,
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
+    # --- Navigation
+    self.navigationItem.title = NSStringFromClass(__class__)
+    '''
+
+    self.testCells.addObjectsFromArray_([
+      CaseElement.alloc().initWithTitle(
+        localizedString('DefaultTitle'),
+        cellID=ButtonKind.buttonSystem.value,
+        configHandlerName='configureSystemTextButton:',
+      ),
+      CaseElement.alloc().initWithTitle(
+        localizedString('DetailDisclosureTitle'),
+        cellID=ButtonKind.buttonDetailDisclosure.value,
+        configHandlerName='configureSystemDetailDisclosureButton:',
+      ),
+    ])
+    '''
+
 
 if __name__ == '__main__':
 
@@ -101,3 +178,4 @@ if __name__ == '__main__':
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
+
