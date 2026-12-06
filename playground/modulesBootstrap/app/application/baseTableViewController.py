@@ -17,6 +17,7 @@ from pyrubicon.objc import (
 from pyrubicon.objc import (
   SEL,
   objc_id,
+  send_message,
   send_super,
 )  # runtime
 
@@ -110,7 +111,7 @@ class BaseTableViewController(UITableViewController):
         ctypes.c_bool,
       ],
     )
-    print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
+    #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:
@@ -191,8 +192,22 @@ class BaseTableViewController(UITableViewController):
       forIndexPath=indexPath,
     )
     if (view := cellTest.targetView(cell)):
-      configHandlerName = str(cellTest.configHandlerName)
+      #configHandlerName = str(cellTest.configHandlerName)
 
-      self.performSelector_withObject_(SEL(configHandlerName), view)
+      #self.performSelector_withObject_(SEL(configHandlerName), view)
+      '''
+      send_message(
+        self,
+        SEL(configHandlerName),
+        view,
+        restype=None,
+        argtypes=[
+          objc_id,
+        ],
+      )
+      '''
+      #cellTest.configHandler_(view)
+      pass
 
     return cell
+

@@ -49,7 +49,7 @@ from pyrubicon.objc import (
 from pyrubicon.objc import NSInteger  # types  # use in Annotations
 
 from objc_frameworks.Foundation import NSStringFromClass
-from objc_frameworks.UIKit import UIControlEvents
+from objc_frameworks.UIKit import UIControlEvents, UIControlState
 
 from application.baseTableViewController import BaseTableViewController
 from application.caseElement import CaseElement
@@ -57,6 +57,8 @@ from controls.button.storyboard_buttonViewController import prototypes as test_p
 from py_utils.localizableStrings import localizedString
 
 from rbedge import pdbr
+
+UIButtonConfiguration = ObjCClass('UIButtonConfiguration')
 
 
 # 各ボタンのテーブルビューセルに対するセル識別子
@@ -152,17 +154,20 @@ class ButtonViewController(BaseTableViewController):
       CaseElement.alloc().initWithTitle(
         localizedString('AddContactTitle'),
         cellID=ButtonKind.buttonSystemAddContact.value,
-        configHandlerName='configureSystemContactAddButton:',
+        #configHandlerName='configureSystemContactAddButton:',
+        configHandler=self.configureSystemContactAddButton_,
       ),
       CaseElement.alloc().initWithTitle(
         localizedString('DetailDisclosureTitle'),
         cellID=ButtonKind.buttonDetailDisclosure.value,
-        configHandlerName='configureSystemDetailDisclosureButton:',
+        #configHandlerName='configureSystemDetailDisclosureButton:',
+        configHandler=self.configureSystemDetailDisclosureButton_,
       ),
       CaseElement.alloc().initWithTitle(
         localizedString('GrayTitle'),
         cellID=ButtonKind.buttonStyleGray.value,
-        configHandlerName='configureStyleGrayButton:',
+        #configHandlerName='configureStyleGrayButton:',
+        configHandler=self.configureStyleGrayButton_,
       ),
     ])
 
@@ -178,7 +183,7 @@ class ButtonViewController(BaseTableViewController):
         ctypes.c_bool,
       ],
     )
-    print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
+    #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:
@@ -234,7 +239,8 @@ class ButtonViewController(BaseTableViewController):
   # --- extension
   # xxx: extension 別にしたい
   @objc_method
-  def configureStyleGrayButton_(self, button)->None:
+  def configureStyleGrayButton_(self, button) -> None:
+    print('configureStyleGrayButton')
     config = UIButtonConfiguration.grayButtonConfiguration()
     button.configuration = config
 
@@ -253,6 +259,7 @@ class ButtonViewController(BaseTableViewController):
 
   @objc_method
   def configureSystemContactAddButton_(self, button) -> None:
+    #print('configureSystemContactAddButton')
     button.addTarget(
       self,
       action=SEL('buttonClicked:'),
@@ -261,6 +268,7 @@ class ButtonViewController(BaseTableViewController):
 
   @objc_method
   def configureSystemDetailDisclosureButton_(self, button) -> None:
+    #print('configureSystemDetailDisclosureButton')
     button.addTarget(
       self,
       action=SEL('buttonClicked:'),

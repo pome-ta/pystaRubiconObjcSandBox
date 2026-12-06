@@ -1,3 +1,70 @@
+# 📝 2026/12/06
+
+
+## class `CaseElement`
+
+`.configHandler` として、インスタンスメソッドを持たせようとしたけど、ダメっぽい。
+
+
+```python
+class CaseElement(NSObject):
+
+
+  title: ObjCInstance | NSString | str = objc_property()
+  cellID: ObjCInstance | NSString | str = objc_property()
+  configHandler = objc_property(object, weak=True)
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
+
+
+  @objc_method
+  def initWithTitle_cellID_configHandler_(
+    self,
+    title,
+    cellID,
+    configHandler: object,
+  ) -> ObjCInstance:
+    self = ObjCInstance(send_super(
+      __class__,
+      self,
+      'init',
+      restype=objc_id,
+    ))
+
+    if self is None:
+      return
+
+    self.title = title
+    self.cellID = cellID
+    self.configHandler = configHandler
+
+    return self
+
+  @objc_method
+  def targetView_(self, cell) -> ObjCInstance:
+    return cell.contentView.subviews()[0] if cell is not None else None
+
+```
+
+`weak=True` しないと落ちるし、通っても無反応
+
+```python
+    self.testCells.addObjectsFromArray_([
+      CaseElement.alloc().initWithTitle(
+        localizedString('AddContactTitle'),
+        cellID=ButtonKind.buttonSystemAddContact.value,
+        configHandler=self.configureSystemContactAddButton_,
+      ),
+    ]
+```
+
+
+これが、できない。Block の案もあったけど、面倒かなぁと。
+
 # 📝 2026/12/05
 
 ## つづき（`BaseTableViewController(UITableViewController)` について考える）
