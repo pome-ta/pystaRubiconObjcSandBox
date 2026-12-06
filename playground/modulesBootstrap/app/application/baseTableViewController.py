@@ -190,5 +190,9 @@ class BaseTableViewController(UITableViewController):
       cellTest.cellID,
       forIndexPath=indexPath,
     )
+    if (view := cellTest.targetView(cell)):
+      configHandlerName = str(cellTest.configHandlerName)
+
+      self.performSelector_withObject_(SEL(configHandlerName), view)
 
     return cell

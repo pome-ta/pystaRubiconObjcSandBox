@@ -234,7 +234,33 @@ class ButtonViewController(BaseTableViewController):
   # --- extension
   # xxx: extension 別にしたい
   @objc_method
+  def configureStyleGrayButton_(self, button)->None:
+    config = UIButtonConfiguration.grayButtonConfiguration()
+    button.configuration = config
+
+    title = localizedString('Button')
+    state = UIControlState.normal
+    button.setTitle_forState_(title, state)
+
+    # xxx: `toolTip` 挙動未確認
+    button.toolTip = localizedString('GrayStyleButtonToolTipTitle')
+
+    button.addTarget_action_forControlEvents_(
+      self,
+      SEL('buttonClicked:'),
+      UIControlEvents.touchUpInside,
+    )
+
+  @objc_method
   def configureSystemContactAddButton_(self, button) -> None:
+    button.addTarget(
+      self,
+      action=SEL('buttonClicked:'),
+      forControlEvents=UIControlEvents.touchUpInside,
+    )
+
+  @objc_method
+  def configureSystemDetailDisclosureButton_(self, button) -> None:
     button.addTarget(
       self,
       action=SEL('buttonClicked:'),
