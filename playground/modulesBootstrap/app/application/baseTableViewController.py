@@ -27,13 +27,6 @@ from pyrubicon.objc.api import NSString  # use in Annotations
 from objc_frameworks.Foundation import NSStringFromClass
 from objc_frameworks.UIKit import UIListContentTextAlignment
 
-from .caseElement import CaseElement  # use in Annotations
-'''
-try:  # `-m` 実行
-  from .caseElement import CaseElement  # use in Annotations
-except ImportError:  # 単体実行
-  from caseElement import CaseElement  # use in Annotations
-'''
 from rbedge import pdbr
 
 __all__: list[str] = [
@@ -191,11 +184,9 @@ class BaseTableViewController(UITableViewController):
       cellTest.cellID,
       forIndexPath=indexPath,
     )
-    if (view := cellTest.targetView(cell)):
-      #configHandlerName = str(cellTest.configHandlerName)
 
-      #self.performSelector_withObject_(SEL(configHandlerName), view)
-      '''
+    if (view := cellTest.targetView(cell)):
+      configHandlerName = str(cellTest.configHandlerName)
       send_message(
         self,
         SEL(configHandlerName),
@@ -205,9 +196,6 @@ class BaseTableViewController(UITableViewController):
           objc_id,
         ],
       )
-      '''
-      #cellTest.configHandler_(view)
-      pass
 
     return cell
 

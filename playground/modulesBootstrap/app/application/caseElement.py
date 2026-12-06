@@ -34,8 +34,7 @@ class CaseElement(NSObject):
   # nib ファイル内でセルを検索するための、テーブルビューセルの識別子
   cellID: ObjCInstance | NSString | str = objc_property()
   # セルのサブビューを設定するための設定ハンドラ（は、面倒なのでハンドラ名の文字列）
-  #configHandlerName: ObjCInstance | NSString | str = objc_property()
-  configHandler = objc_property(object, weak=True)
+  configHandlerName: ObjCInstance | NSString | str = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -43,23 +42,12 @@ class CaseElement(NSObject):
     print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
     pass
 
-  '''
   @objc_method
   def initWithTitle_cellID_configHandlerName_(
     self,
     title,
     cellID,
     configHandlerName,
-  ) -> ObjCInstance:
-  '''
-
-  @objc_method
-  def initWithTitle_cellID_configHandler_(
-    self,
-    title,
-    cellID,
-    #configHandlerName,
-    configHandler: object,
   ) -> ObjCInstance:
     self = ObjCInstance(send_super(
       __class__,
@@ -74,8 +62,7 @@ class CaseElement(NSObject):
 
     self.title = title
     self.cellID = cellID
-    #self.configHandlerName = configHandlerName
-    self.configHandler = configHandler
+    self.configHandlerName = configHandlerName
 
     return self
 

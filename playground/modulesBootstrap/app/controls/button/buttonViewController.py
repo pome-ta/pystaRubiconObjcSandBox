@@ -154,20 +154,17 @@ class ButtonViewController(BaseTableViewController):
       CaseElement.alloc().initWithTitle(
         localizedString('AddContactTitle'),
         cellID=ButtonKind.buttonSystemAddContact.value,
-        #configHandlerName='configureSystemContactAddButton:',
-        configHandler=self.configureSystemContactAddButton_,
+        configHandlerName='configureSystemContactAddButton:',
       ),
       CaseElement.alloc().initWithTitle(
         localizedString('DetailDisclosureTitle'),
         cellID=ButtonKind.buttonDetailDisclosure.value,
-        #configHandlerName='configureSystemDetailDisclosureButton:',
-        configHandler=self.configureSystemDetailDisclosureButton_,
+        configHandlerName='configureSystemDetailDisclosureButton:',
       ),
       CaseElement.alloc().initWithTitle(
         localizedString('GrayTitle'),
         cellID=ButtonKind.buttonStyleGray.value,
-        #configHandlerName='configureStyleGrayButton:',
-        configHandler=self.configureStyleGrayButton_,
+        configHandlerName='configureStyleGrayButton:',
       ),
     ])
 
@@ -240,7 +237,7 @@ class ButtonViewController(BaseTableViewController):
   # xxx: extension 別にしたい
   @objc_method
   def configureStyleGrayButton_(self, button) -> None:
-    print('configureStyleGrayButton')
+    #print('configureStyleGrayButton')
     config = UIButtonConfiguration.grayButtonConfiguration()
     button.configuration = config
 
