@@ -27,9 +27,9 @@ UIApplication = ObjCClass('UIApplication')
 
 class App(NSObject):
 
-  viewController = objc_property(ObjCInstance)
-  navigationClass = objc_property(ObjCClass)
-  sharedViewController = objc_property(ObjCInstance)
+  viewController = objc_property()
+  navigationClass = objc_property()
+  sharedViewController = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -40,7 +40,7 @@ class App(NSObject):
   @objc_method
   def configureWithViewController_navigationClass_(
     self,
-    viewController: ObjCInstance,
+    viewController,
     navigationClass: ObjCClass,
   ) -> ObjCInstance:
     self = ObjCInstance(send_super(
@@ -74,7 +74,7 @@ class App(NSObject):
   @objc_method
   def initWithViewController_(
     self,
-    viewController: ObjCInstance,
+    viewController,
   ) -> ObjCInstance:
     return self.configureWithViewController_navigationClass_(
       viewController,
@@ -84,7 +84,7 @@ class App(NSObject):
   @objc_method
   def initWithViewController_navigationClass_(
     self,
-    viewController: ObjCInstance,
+    viewController,
     navigationClass: ObjCClass,
   ) -> ObjCInstance:
     return self.configureWithViewController_navigationClass_(

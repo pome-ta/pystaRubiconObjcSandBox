@@ -22,6 +22,7 @@ class PrototypeTableViewCell(UITableViewCell):
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
     print(f'\t\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
 
   @objc_method
   def initWithStyle_reuseIdentifier_(
@@ -29,7 +30,6 @@ class PrototypeTableViewCell(UITableViewCell):
     style: NSInteger,
     reuseIdentifier,
   ) -> ObjCInstance:
-    #print(f'\t\t\t{NSStringFromClass(__class__)}: initWithStyle:reuseIdentifier:')
     super_args = [
       style,
       reuseIdentifier,
@@ -38,7 +38,6 @@ class PrototypeTableViewCell(UITableViewCell):
       NSInteger,
       objc_id,
     ]
-
     self = ObjCInstance(
       send_super(
         __class__,
@@ -48,6 +47,7 @@ class PrototypeTableViewCell(UITableViewCell):
         restype=objc_id,
         argtypes=super_argtypes,
       ))
+    #print(f'\t\t\t{NSStringFromClass(__class__)}: initWithStyle:reuseIdentifier:')
     if self is None:
       return None
 

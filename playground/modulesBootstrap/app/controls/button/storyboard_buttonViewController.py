@@ -29,6 +29,7 @@ class ButtonSystemAddContact(PrototypeTableViewCell):
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
     print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
 
   @objc_method
   def overrideCell(self) -> None:
@@ -53,6 +54,7 @@ class ButtonDetailDisclosure(PrototypeTableViewCell):
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
     print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
 
   @objc_method
   def overrideCell(self) -> None:
@@ -77,6 +79,7 @@ class ButtonStyleGray(PrototypeTableViewCell):
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
     print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
 
   @objc_method
   def overrideCell(self) -> None:
