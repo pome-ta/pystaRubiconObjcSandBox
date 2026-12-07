@@ -1,6 +1,8 @@
 # 📝 2026/12/07
 
 
+## extension
+
 extension 処理。さてこれがいけるかな、、、？
 
 ```python: rbedge/extension.py
@@ -33,6 +35,18 @@ def add_extension(extension_class: type) -> Callable[[T], T]:
 
 
 ```
+
+
+## title 判断
+
+
+```python
+print(self.navigationItem.objc_class._cache_property_mutator('title'))
+```
+
+super ではなく、インスタンス生成後の代入か？みたいな視点では面倒かなー
+
+本気でやりたいなら、`navigationItemTitle` 属性みたいなのを生やして、明確に分岐させるとか、、、？
 
 
 # 📝 2026/12/06

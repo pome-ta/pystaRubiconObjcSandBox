@@ -149,11 +149,7 @@ class ButtonViewController(BaseTableViewController):
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
-    '''
-    self.navigationItem.title = NSStringFromClass(__class__) if (
-      title := self.navigationItem.title) is None else title
-    '''
-
+    # --- table
     [
       self.tableView.registerClass(
         prototype['cellClass'],
@@ -246,7 +242,7 @@ class ButtonViewController(BaseTableViewController):
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
 
-def main():
+def main() -> None:
 
   from rbedge.app import App
   from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
@@ -254,7 +250,6 @@ def main():
   table_style = UITableViewStyle.grouped
 
   main_vc = ButtonViewController.alloc().initWithStyle_(table_style)
-  #main_vc.navigationItem.title = 'hoge'
 
   #presentation_style = UIModalPresentationStyle.fullScreen
   presentation_style = UIModalPresentationStyle.pageSheet
@@ -266,6 +261,7 @@ def main():
 if __name__ == '__main__':
 
   main()
+
   try:
     import gc
     gc.collect()

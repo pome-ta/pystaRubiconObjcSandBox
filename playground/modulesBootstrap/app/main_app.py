@@ -87,8 +87,7 @@ class ButtonViewControllerTest(ButtonViewController):
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
-    self.navigationItem.title = NSStringFromClass(__class__) if (
-      title := self.navigationItem.title) is None else title
+    self.navigationItem.title = NSStringFromClass(__class__)
     # --- View
     self.view.backgroundColor = UIColor.systemDarkGreenColor()
 
@@ -160,14 +159,17 @@ class ButtonViewControllerTest(ButtonViewController):
 
 
 def main():
+
   from rbedge.app import App
   from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
 
   table_style = UITableViewStyle.grouped
 
   main_vc = ButtonViewControllerTest.alloc().initWithStyle_(table_style)
+  '''
   _title = NSStringFromClass(ButtonViewControllerTest)
   main_vc.navigationItem.title = _title
+  '''
 
   #presentation_style = UIModalPresentationStyle.fullScreen
   presentation_style = UIModalPresentationStyle.pageSheet
@@ -177,6 +179,7 @@ def main():
 
 
 if __name__ == '__main__':
+
   main()
 
   try:

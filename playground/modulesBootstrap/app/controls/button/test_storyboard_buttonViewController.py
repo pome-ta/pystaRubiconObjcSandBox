@@ -202,8 +202,8 @@ class TestButtonViewController(UITableViewController):
     return cell
 
 
-if __name__ == '__main__':
-
+def main() -> None:
+  
   from rbedge.app import App
   from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
 
@@ -218,6 +218,11 @@ if __name__ == '__main__':
 
   app = App.alloc().initWithViewController_(main_vc)
   app.presentWithStyle_(presentation_style)
+
+
+if __name__ == '__main__':
+
+  main()
 
   try:
     import gc
