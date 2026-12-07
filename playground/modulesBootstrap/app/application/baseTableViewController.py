@@ -20,7 +20,6 @@ from pyrubicon.objc import (
   send_message,
   send_super,
 )  # runtime
-
 from pyrubicon.objc import NSInteger  # types  # use in Annotations
 from pyrubicon.objc.api import NSString  # use in Annotations
 
@@ -91,7 +90,7 @@ class BaseTableViewController(UITableViewController):
       restype=None,
     )
     #print(f'\t\t{NSStringFromClass(__class__)}: viewDidLoad')
-    
+
     # --- table header view: register
     self.tableView.registerClass(
       UITableViewHeaderFooterView,
@@ -216,7 +215,6 @@ class BaseTableViewController(UITableViewController):
     tableView,
     indexPath,
   ) -> ObjCInstance:
-
     cellTest = self.testCells[indexPath.section]
 
     cell = tableView.dequeueReusableCellWithIdentifier(

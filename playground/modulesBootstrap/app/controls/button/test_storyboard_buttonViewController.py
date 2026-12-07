@@ -28,12 +28,12 @@ from pyrubicon.objc import NSInteger  # types
 
 from objc_frameworks.Foundation import NSStringFromClass
 
-from rbedge import pdbr
-
 try:  # `-m` 実行
   from .storyboard_buttonViewController import prototypes as test_prototypes
 except ImportError:  # 単体実行
   from storyboard_buttonViewController import prototypes as test_prototypes
+
+from rbedge import pdbr
 
 UITableViewController = ObjCClass('UITableViewController')
 UITableViewCell = ObjCClass('UITableViewCell')

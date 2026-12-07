@@ -4,13 +4,13 @@ from pyrubicon.objc import send_super  # runtime
 from objc_frameworks.Foundation import NSStringFromClass
 from objc_frameworks.UIKit import UIButtonType, UIControlState
 
-from rbedge import pdbr
-
 from py_utils.add_prototype_decorator import (
   CellPrototype,
   create_prototype_decorator,
 )
 from py_utils.storyboard_prototype import PrototypeTableViewCell
+
+from rbedge import pdbr
 
 __all__: list[str] = [
   'prototypes',
