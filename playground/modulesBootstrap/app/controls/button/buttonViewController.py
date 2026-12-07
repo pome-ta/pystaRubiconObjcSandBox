@@ -35,7 +35,6 @@ import ctypes
 from enum import Enum
 
 from pyrubicon.objc import (
-  Block,
   ObjCClass,
   ObjCInstance,
   objc_method,
@@ -49,16 +48,24 @@ from pyrubicon.objc import (
 from pyrubicon.objc import NSInteger  # types  # use in Annotations
 
 from objc_frameworks.Foundation import NSStringFromClass
-from objc_frameworks.UIKit import UIControlEvents, UIControlState
+
+from rbedge.extension import add_extension
 
 from application.baseTableViewController import BaseTableViewController
 from application.caseElement import CaseElement
 from controls.button.storyboard_buttonViewController import prototypes as test_prototypes
 from py_utils.localizableStrings import localizedString
 
+try:  # `-m` 実行
+  from .buttonViewControllerConfigs import ButtonViewControllerConfigs
+except ImportError:  # 単体実行
+  from buttonViewControllerConfigs import ButtonViewControllerConfigs
+
 from rbedge import pdbr
 
-UIButtonConfiguration = ObjCClass('UIButtonConfiguration')
+__all__: list[str] = [
+  'ButtonViewController',
+]
 
 
 # 各ボタンのテーブルビューセルに対するセル識別子
@@ -87,6 +94,7 @@ class ButtonKind(Enum):
   buttonImageUpdateHandler = 'buttonImageUpdateHandler'
 
 
+@add_extension(ButtonViewControllerConfigs)
 class ButtonViewController(BaseTableViewController):
 
   # MARK: - Properties
@@ -141,6 +149,10 @@ class ButtonViewController(BaseTableViewController):
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
+    '''
+    self.navigationItem.title = NSStringFromClass(__class__) if (
+      title := self.navigationItem.title) is None else title
+    '''
 
     [
       self.tableView.registerClass(
@@ -233,56 +245,8 @@ class ButtonViewController(BaseTableViewController):
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
-  # --- extension
-  # xxx: extension 別にしたい
-  @objc_method
-  def configureStyleGrayButton_(self, button) -> None:
-    #print('configureStyleGrayButton')
-    config = UIButtonConfiguration.grayButtonConfiguration()
-    button.configuration = config
 
-    title = localizedString('Button')
-    state = UIControlState.normal
-    button.setTitle_forState_(title, state)
-
-    # xxx: `toolTip` 挙動未確認
-    button.toolTip = localizedString('GrayStyleButtonToolTipTitle')
-
-    button.addTarget_action_forControlEvents_(
-      self,
-      SEL('buttonClicked:'),
-      UIControlEvents.touchUpInside,
-    )
-
-  @objc_method
-  def configureSystemContactAddButton_(self, button) -> None:
-    #print('configureSystemContactAddButton')
-    button.addTarget(
-      self,
-      action=SEL('buttonClicked:'),
-      forControlEvents=UIControlEvents.touchUpInside,
-    )
-
-  @objc_method
-  def configureSystemDetailDisclosureButton_(self, button) -> None:
-    #print('configureSystemDetailDisclosureButton')
-    button.addTarget(
-      self,
-      action=SEL('buttonClicked:'),
-      forControlEvents=UIControlEvents.touchUpInside,
-    )
-
-  # MARK: - Button Actions
-  @objc_method
-  def buttonClicked_(self, sender) -> None:
-    print(f'Button was clicked.{sender}')
-
-  @objc_method
-  def toggleButtonClicked_(self, sender) -> None:
-    print(f'Toggle action: {sender}')
-
-
-if __name__ == '__main__':
+def main():
 
   from rbedge.app import App
   from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
@@ -290,6 +254,7 @@ if __name__ == '__main__':
   table_style = UITableViewStyle.grouped
 
   main_vc = ButtonViewController.alloc().initWithStyle_(table_style)
+  #main_vc.navigationItem.title = 'hoge'
 
   #presentation_style = UIModalPresentationStyle.fullScreen
   presentation_style = UIModalPresentationStyle.pageSheet
@@ -297,6 +262,10 @@ if __name__ == '__main__':
   app = App.alloc().initWithViewController_(main_vc)
   app.presentWithStyle_(presentation_style)
 
+
+if __name__ == '__main__':
+
+  main()
   try:
     import gc
     gc.collect()
