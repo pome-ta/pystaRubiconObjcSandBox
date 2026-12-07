@@ -11,8 +11,8 @@
 ### とりま、情報収集
 
 - [UICollectionView | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionview?language=objc)
-- 
-
+- [UICollectionViewDiffableDataSource | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference?language=objc)
+- [NSDiffableDataSourceSnapshot | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesnapshotreference?language=objc)
 
 # 📝 2026/12/07
 
