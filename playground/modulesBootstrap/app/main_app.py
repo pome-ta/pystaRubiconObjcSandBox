@@ -158,7 +158,7 @@ class ButtonViewControllerTest(ButtonViewController):
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
 
-def main():
+def main() -> None:
 
   from rbedge.app import App
   from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
