@@ -149,7 +149,8 @@ class ButtonViewController(BaseTableViewController):
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
-    # --- table
+    
+    # --- table: register
     [
       self.tableView.registerClass(
         prototype['cellClass'],

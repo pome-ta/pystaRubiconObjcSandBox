@@ -49,6 +49,18 @@ super ではなく、インスタンス生成後の代入か？みたいな視�
 本気でやりたいなら、`navigationItemTitle` 属性みたいなのを生やして、明確に分岐させるとか、、、？
 
 
+
+## `BaseTableViewController` の`centeredHeaderView`
+
+始めるとしますか、、、
+
+
+（free の）ChatGPT とGemini でそれぞれ違うこと言ってやがる、、、
+
+全然問題なく実装終えたわ。返り値の型を過去に勘違いして`objc_id` としてたから、モヤモヤしてたっぽいな。
+
+
+
 # 📝 2026/12/06
 
 

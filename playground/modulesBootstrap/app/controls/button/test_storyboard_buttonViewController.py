@@ -94,20 +94,18 @@ class TestButtonViewController(UITableViewController):
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
-    self.navigationItem.title = NSStringFromClass(__class__) if (
-      title := self.navigationItem.title) is None else title
-
+    self.navigationItem.title = NSStringFromClass(__class__)
     self.navigationController.navigationBar.prefersLargeTitles = True
 
-    # --- View
-    self.view.backgroundColor = UIColor.systemDarkRedColor()
-
-    # --- table
+    # --- table: register
     [
       self.tableView.registerClass_forCellReuseIdentifier_(
         prototype['cellClass'], prototype['identifier'])
       for prototype in self.testPrototypes
     ]
+
+    # --- View
+    self.view.backgroundColor = UIColor.systemDarkRedColor()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -203,7 +201,7 @@ class TestButtonViewController(UITableViewController):
 
 
 def main() -> None:
-  
+
   from rbedge.app import App
   from objc_frameworks.UIKit import UIModalPresentationStyle, UITableViewStyle
 

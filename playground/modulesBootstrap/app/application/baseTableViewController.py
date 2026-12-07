@@ -42,7 +42,7 @@ class BaseTableViewController(UITableViewController):
 
   # table view cell のテストケース一覧
   testCells: ObjCInstance | list = objc_property()
-  headerFooterViewIdentifier: ObjCInstance | NSString | str = objc_property()
+  headerReuseIdentifier: ObjCInstance | NSString | str = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -68,7 +68,7 @@ class BaseTableViewController(UITableViewController):
       return None
 
     self.testCells = []
-    self.headerFooterViewIdentifier = 'customHeaderFooterView'
+    self.headerReuseIdentifier = 'headerReuseIdentifier'
 
     return self
 
@@ -91,6 +91,12 @@ class BaseTableViewController(UITableViewController):
       restype=None,
     )
     #print(f'\t\t{NSStringFromClass(__class__)}: viewDidLoad')
+    
+    # --- table header view: register
+    self.tableView.registerClass(
+      UITableViewHeaderFooterView,
+      forHeaderFooterViewReuseIdentifier=self.headerReuseIdentifier,
+    )
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -158,7 +164,40 @@ class BaseTableViewController(UITableViewController):
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
+  @objc_method
+  def centeredHeaderView_(self, title) -> ObjCInstance:
+    # todo: （実質）storyboard 未使用のため
+    #    事前に`viewDidLoad` 内で、登録しておく
+    # ヘッダーのタイトルを設定し、中央揃えにします
+    headerView = self.tableView.dequeueReusableHeaderFooterViewWithIdentifier_(
+      self.headerReuseIdentifier)
+
+    # todo: Deprecated: `.groupedHeaderConfiguration`
+    #content = UIListContentConfiguration.groupedHeaderConfiguration()
+    content = UIListContentConfiguration.headerConfiguration()
+    content.text = title
+    content.textProperties.alignment = UIListContentTextAlignment.center
+    headerView.contentConfiguration = content
+
+    return headerView
+
   # MARK: - UITableViewDataSource
+  @objc_method
+  def tableView_viewForHeaderInSection_(
+    self,
+    tableView,
+    section: NSInteger,
+  ) -> ObjCInstance:
+    return self.centeredHeaderView_(self.testCells[section].title)
+
+  @objc_method
+  def tableView_titleForHeaderInSection_(
+    self,
+    tableView,
+    section: NSInteger,
+  ) -> ObjCInstance:
+    return self.testCells[section].title
+
   @objc_method
   def tableView_numberOfRowsInSection_(
     self,
