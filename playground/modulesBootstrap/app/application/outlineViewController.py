@@ -33,12 +33,11 @@ from objc_frameworks.Foundation import NSStringFromClass
 
 from rbedge.extension import add_extension
 
+UIViewController = ObjCClass('UIViewController')
 UICollectionView = ObjCClass('UICollectionView')
 
 
 class OutlineViewController(UIViewController):
-
-
 
   @objc_method
   def dealloc(self) -> None:
@@ -47,23 +46,33 @@ class OutlineViewController(UIViewController):
     pass
 
   @objc_method
-  def initWithStyle_(self, style: NSInteger) -> ObjCInstance:
+  def initWithNibName_bundle_(
+    self,
+    nibNameOrNil,
+    nibBundleOrNil,
+  ) -> ObjCInstance:
+
+    super_args = [
+      nibNameOrNil,
+      nibBundleOrNil,
+    ]
+    super_argtypes = [
+      objc_id,
+      objc_id,
+    ]
+
     self = ObjCInstance(
       send_super(
         __class__,
         self,
-        'initWithStyle:',
-        style,
+        'initWithNibName:bundle:',
+        *super_args,
         restype=objc_id,
-        argtypes=[
-          NSInteger,
-        ],
+        argtypes=super_argtypes,
       ))
-    #print(f'\t{NSStringFromClass(__class__)}: initWithStyle_')
+    #print(f'\t{NSStringFromClass(__class__)}: initWithNibName_bundle_')
     if self is None:
       return None
-
-
 
     return self
 
@@ -88,8 +97,6 @@ class OutlineViewController(UIViewController):
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
-    
-
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -146,6 +153,7 @@ class OutlineViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidDisappear_')
+
   @objc_method
   def didReceiveMemoryWarning(self) -> None:
     send_super(
@@ -158,7 +166,18 @@ class OutlineViewController(UIViewController):
 
 
 def main() -> None:
-  pass
+
+  from rbedge.app import App
+  from objc_frameworks.UIKit import UIModalPresentationStyle
+
+  #main_vc = OutlineViewController.alloc().initWithNibName_bundle_(None, None)
+  main_vc = OutlineViewController.new()
+
+  #presentation_style = UIModalPresentationStyle.fullScreen
+  presentation_style = UIModalPresentationStyle.pageSheet
+
+  app = App.alloc().initWithViewController_(main_vc)
+  app.presentWithStyle_(presentation_style)
 
 
 if __name__ == '__main__':

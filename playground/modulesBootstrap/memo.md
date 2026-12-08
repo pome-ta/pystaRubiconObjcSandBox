@@ -13,6 +13,10 @@
 - [UICollectionView | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionview?language=objc)
 - [UICollectionViewDiffableDataSource | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference?language=objc)
 - [NSDiffableDataSourceSnapshot | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesnapshotreference?language=objc)
+- [UICollectionViewDelegate | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdelegate)
+
+
+
 
 # 📝 2026/12/07
 
