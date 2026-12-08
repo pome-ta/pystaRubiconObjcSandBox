@@ -1,24 +1,18 @@
 /*
 See the LICENSE.txt file for this sample’s licensing information.
-
 Abstract:
 A simple outline view for the sample app's main UI
 */
-
 import UIKit
-
 class OutlineViewController: UIViewController {
-
     enum Section {
         case main
     }
-
     class OutlineItem: Identifiable, Hashable {
         let title: String
         let subitems: [OutlineItem]
         let storyboardName: String?
         let imageName: String?
-
         init(title: String, imageName: String?, storyboardName: String? = nil, subitems: [OutlineItem] = []) {
             self.title = title
             self.subitems = subitems
@@ -33,15 +27,12 @@ class OutlineViewController: UIViewController {
         static func == (lhs: OutlineItem, rhs: OutlineItem) -> Bool {
             return lhs.id == rhs.id
         }
-
     }
-
     var dataSource: UICollectionViewDiffableDataSource<Section, OutlineItem>! = nil
     var outlineCollectionView: UICollectionView! = nil
     
     override func viewDidLoad() {
         super.viewDidLoad()
-
         configureCollectionView()
         configureDataSource()
         
@@ -74,51 +65,15 @@ class OutlineViewController: UIViewController {
         // Determine the content of the UIButton grouping.
         var buttonItems = [
             OutlineItem(title: NSLocalizedString("ButtonsTitle", comment: ""), imageName: "rectangle",
-                        storyboardName: "ButtonViewController"),
-            OutlineItem(title: NSLocalizedString("MenuButtonsTitle", comment: ""), imageName: "list.bullet.rectangle",
-                        storyboardName: "MenuButtonViewController")
+                        storyboardName: "ButtonViewController")
         ]
-        // UIPointerInteraction to UIButtons is applied for iPad.
-        if navigationController!.traitCollection.userInterfaceIdiom == .pad {
-            buttonItems.append(contentsOf:
-                [OutlineItem(title: NSLocalizedString("PointerInteractionButtonsTitle", comment: ""),
-                             imageName: "cursorarrow.rays",
-                             storyboardName: "PointerInteractionButtonViewController") ])
-        }
     
         var controlsSubItems = [
             OutlineItem(title: NSLocalizedString("ButtonsTitle", comment: ""), imageName: "rectangle.on.rectangle", subitems: buttonItems),
             
-            OutlineItem(title: NSLocalizedString("PageControlTitle", comment: ""), imageName: "photo.on.rectangle", subitems: [
-                OutlineItem(title: NSLocalizedString("DefaultPageControlTitle", comment: ""), imageName: nil,
-                            storyboardName: "DefaultPageControlViewController"),
-                OutlineItem(title: NSLocalizedString("CustomPageControlTitle", comment: ""), imageName: nil,
-                            storyboardName: "CustomPageControlViewController")
-            ]),
-            
-            OutlineItem(title: NSLocalizedString("SearchBarsTitle", comment: ""), imageName: "magnifyingglass", subitems: [
-                OutlineItem(title: NSLocalizedString("DefaultSearchBarTitle", comment: ""), imageName: nil,
-                            storyboardName: "DefaultSearchBarViewController"),
-                OutlineItem(title: NSLocalizedString("CustomSearchBarTitle", comment: ""), imageName: nil,
-                            storyboardName: "CustomSearchBarViewController")
-            ]),
-            
-            OutlineItem(title: NSLocalizedString("SegmentedControlsTitle", comment: ""), imageName: "square.split.3x1",
-                        storyboardName: "SegmentedControlViewController"),
             OutlineItem(title: NSLocalizedString("SlidersTitle", comment: ""), imageName: nil,
-                        storyboardName: "SliderViewController"),
-            OutlineItem(title: NSLocalizedString("SwitchesTitle", comment: ""), imageName: nil,
-                        storyboardName: "SwitchViewController"),
-            OutlineItem(title: NSLocalizedString("TextFieldsTitle", comment: ""), imageName: nil,
-                        storyboardName: "TextFieldViewController")
+                        storyboardName: "SliderViewController")
         ]
-        
-        if traitCollection.userInterfaceIdiom != .mac {
-            // UIStepper class is not supported when running Mac Catalyst apps in the Mac idiom.
-            let stepperItem =
-                OutlineItem(title: NSLocalizedString("SteppersTitle", comment: ""), imageName: nil, storyboardName: "StepperViewController")
-            controlsSubItems.append(stepperItem)
-        }
         
         return OutlineItem(title: "Controls", imageName: "slider.horizontal.3", subitems: controlsSubItems)
     }()
@@ -126,59 +81,21 @@ class OutlineViewController: UIViewController {
     lazy var pickersOutlineItem: OutlineItem = {
         var pickerSubItems = [
             OutlineItem(title: NSLocalizedString("DatePickerTitle", comment: ""), imageName: nil,
-                        storyboardName: "DatePickerController"),
-            OutlineItem(title: NSLocalizedString("ColorPickerTitle", comment: ""), imageName: nil,
-                        storyboardName: "ColorPickerViewController"),
-            OutlineItem(title: NSLocalizedString("FontPickerTitle", comment: ""), imageName: nil,
-                        storyboardName: "FontPickerViewController"),
-            OutlineItem(title: NSLocalizedString("ImagePickerTitle", comment: ""), imageName: nil,
-                        storyboardName: "ImagePickerViewController")
+                        storyboardName: "DatePickerController")
         ]
-        
-        if traitCollection.userInterfaceIdiom != .mac {
-            // UIPickerView class is not supported when running Mac Catalyst apps in the Mac idiom.
-            // To use a picker in macOS, use UIButton with changesSelectionAsPrimaryAction set to "true".
-            let pickerViewItem =
-                OutlineItem(title: NSLocalizedString("PickerViewTitle", comment: ""), imageName: nil, storyboardName: "PickerViewController")
-            pickerSubItems.append(pickerViewItem)
-        }
         
         return OutlineItem(title: "Pickers", imageName: "list.bullet", subitems: pickerSubItems)
     }()
     
     lazy var viewsOutlineItem: OutlineItem = {
         OutlineItem(title: "Views", imageName: "rectangle.stack.person.crop", subitems: [
-            OutlineItem(title: NSLocalizedString("ActivityIndicatorsTitle", comment: ""), imageName: nil,
-                        storyboardName: "ActivityIndicatorViewController"),
-            OutlineItem(title: NSLocalizedString("AlertControllersTitle", comment: ""), imageName: nil,
-                        storyboardName: "AlertControllerViewController"),
             OutlineItem(title: NSLocalizedString("TextViewTitle", comment: ""), imageName: nil,
                         storyboardName: "TextViewController"),
             
             OutlineItem(title: NSLocalizedString("ImagesTitle", comment: ""), imageName: "photo", subitems: [
                 OutlineItem(title: NSLocalizedString("ImageViewTitle", comment: ""), imageName: nil,
-                            storyboardName: "ImageViewController"),
-                OutlineItem(title: NSLocalizedString("SymbolsTitle", comment: ""), imageName: nil,
-                            storyboardName: "SymbolViewController")
-            ]),
-            
-            OutlineItem(title: NSLocalizedString("ProgressViewsTitle", comment: ""), imageName: nil,
-                        storyboardName: "ProgressViewController"),
-            OutlineItem(title: NSLocalizedString("StackViewsTitle", comment: ""), imageName: nil,
-                        storyboardName: "StackViewController"),
-            
-            OutlineItem(title: NSLocalizedString("ToolbarsTitle", comment: ""), imageName: "hammer", subitems: [
-                OutlineItem(title: NSLocalizedString("DefaultToolBarTitle", comment: ""), imageName: nil,
-                            storyboardName: "DefaultToolbarViewController"),
-                OutlineItem(title: NSLocalizedString("TintedToolbarTitle", comment: ""), imageName: nil,
-                            storyboardName: "TintedToolbarViewController"),
-                OutlineItem(title: NSLocalizedString("CustomToolbarBarTitle", comment: ""), imageName: nil,
-                            storyboardName: "CustomToolbarViewController")
-            ]),
-            
-            OutlineItem(title: NSLocalizedString("VisualEffectTitle", comment: ""), imageName: nil, storyboardName: "VisualEffectViewController"),
-            
-            OutlineItem(title: NSLocalizedString("WebViewTitle", comment: ""), imageName: nil, storyboardName: "WebViewController")
+                            storyboardName: "ImageViewController")
+            ])
         ])
     }()
     
@@ -189,13 +106,9 @@ class OutlineViewController: UIViewController {
             pickersOutlineItem
         ]
     }()
-
 }
-
 // MARK: - UICollectionViewDiffableDataSource
-
 extension OutlineViewController {
-
     private func configureCollectionView() {
         let collectionView =
             UICollectionView(frame: view.bounds, collectionViewLayout: generateLayout())
@@ -204,11 +117,8 @@ extension OutlineViewController {
         self.outlineCollectionView = collectionView
         collectionView.delegate = self
     }
-
     private func configureDataSource() {
-
         let containerCellRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, OutlineItem> { (cell, indexPath, menuItem) in
-
             var contentConfiguration = cell.defaultContentConfiguration()
             contentConfiguration.text = menuItem.title
            
@@ -251,21 +161,17 @@ extension OutlineViewController {
                 return collectionView.dequeueConfiguredReusableCell(using: containerCellRegistration, for: indexPath, item: item)
             }
         }
-
         // Load our initial data.
         let snapshot = initialSnapshot()
         self.dataSource.apply(snapshot, to: .main, animatingDifferences: false)
     }
-
     private func generateLayout() -> UICollectionViewLayout {
         let listConfiguration = UICollectionLayoutListConfiguration(appearance: .sidebar)
         let layout = UICollectionViewCompositionalLayout.list(using: listConfiguration)
         return layout
     }
-
     private func initialSnapshot() -> NSDiffableDataSourceSectionSnapshot<OutlineItem> {
         var snapshot = NSDiffableDataSourceSectionSnapshot<OutlineItem>()
-
         func addItems(_ menuItems: [OutlineItem], to parent: OutlineItem?) {
             snapshot.append(menuItems, to: parent)
             for menuItem in menuItems where !menuItem.subitems.isEmpty {
@@ -276,11 +182,8 @@ extension OutlineViewController {
         addItems(menuItems, to: nil)
         return snapshot
     }
-
 }
-
 // MARK: - UICollectionViewDelegate
-
 extension OutlineViewController: UICollectionViewDelegate {
     
     private func splitViewWantsToShowDetail() -> Bool {
@@ -313,6 +216,8 @@ extension OutlineViewController: UICollectionViewDelegate {
         collectionView.deselectItem(at: indexPath, animated: true)
     
         if let storyboardName = menuItem.storyboardName {
+            print("Selected Menu: \(menuItem.title)")
+            print("Storyboard: \(storyboardName)")
             pushOrPresentStoryboard(storyboardName: storyboardName)
             
             if navigationController!.traitCollection.userInterfaceIdiom == .mac {
