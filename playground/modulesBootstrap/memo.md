@@ -19,7 +19,10 @@
 
 - [UICollectionLayoutListConfiguration | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionlayoutlistconfiguration-c.class?language=objc)
 - [UICollectionViewCompositionalLayout | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcompositionallayout?language=objc)
-- [layoutWithListConfiguration: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcompositionallayout/layoutwithlistconfiguration:?language=objc)
+  - [layoutWithListConfiguration: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcompositionallayout/layoutwithlistconfiguration:?language=objc)
+- [UICollectionViewCellRegistration | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcellregistration)
+  - [registrationWithCellClass:configurationHandler: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcellregistration/registrationwithcellclass:configurationhandler:)
+  - [UICollectionViewListCell | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewlistcell?language=objc)
 
 
 # 📝 2026/12/07

@@ -40,10 +40,15 @@ from rbedge import pdbr
 UIViewController = ObjCClass('UIViewController')
 
 UICollectionView = ObjCClass('UICollectionView')
+# --- configureCollectionView
 UICollectionLayoutListConfiguration = ObjCClass(
   'UICollectionLayoutListConfiguration')
 UICollectionViewCompositionalLayout = ObjCClass(
   'UICollectionViewCompositionalLayout')
+# --- configureDataSource
+UICollectionViewCellRegistration = ObjCClass(
+  'UICollectionViewCellRegistration')
+UICollectionViewListCell = ObjCClass('UICollectionViewListCell')
 
 
 class OutlineViewController(UIViewController):
@@ -109,7 +114,9 @@ class OutlineViewController(UIViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
 
+    # --- collectionView
     self.configureCollectionView()
+    self.configureDataSource()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -190,6 +197,10 @@ class OutlineViewController(UIViewController):
     collectionView.autoresizingMask = autoresizingMask
 
     self.outlineCollectionView = collectionView
+
+  @objc_method
+  def configureDataSource(self) -> None:
+    pass
 
   @objc_method
   def generateLayout(self) -> ObjCInstance:
