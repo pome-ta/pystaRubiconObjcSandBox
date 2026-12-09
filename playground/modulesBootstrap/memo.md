@@ -17,6 +17,10 @@
 
 
 
+- [UICollectionLayoutListConfiguration | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionlayoutlistconfiguration-c.class?language=objc)
+- [UICollectionViewCompositionalLayout | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcompositionallayout?language=objc)
+- [layoutWithListConfiguration: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcompositionallayout/layoutwithlistconfiguration:?language=objc)
+
 
 # 📝 2026/12/07
 

@@ -30,14 +30,25 @@ from pyrubicon.objc import (
 from pyrubicon.objc import NSInteger  # types  # use in Annotations
 
 from objc_frameworks.Foundation import NSStringFromClass
+from objc_frameworks.UIKit.UIView import UIViewAutoresizing
+from objc_frameworks.UIKit.UICollectionLayoutList import UICollectionLayoutListAppearance
 
 from rbedge.extension import add_extension
 
+from rbedge import pdbr
+
 UIViewController = ObjCClass('UIViewController')
+
 UICollectionView = ObjCClass('UICollectionView')
+UICollectionLayoutListConfiguration = ObjCClass(
+  'UICollectionLayoutListConfiguration')
+UICollectionViewCompositionalLayout = ObjCClass(
+  'UICollectionViewCompositionalLayout')
 
 
 class OutlineViewController(UIViewController):
+
+  outlineCollectionView: UICollectionView = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -98,6 +109,8 @@ class OutlineViewController(UIViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
 
+    self.configureCollectionView()
+
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
     send_super(
@@ -125,6 +138,7 @@ class OutlineViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
+    #pdbr.state(self.outlineCollectionView)
 
   @objc_method
   def viewWillDisappear_(self, animated: bool) -> None:
@@ -163,6 +177,28 @@ class OutlineViewController(UIViewController):
       restype=None,
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
+
+  # MARK: - UICollectionViewDiffableDataSource
+  @objc_method
+  def configureCollectionView(self) -> None:
+    collectionView = UICollectionView.alloc().initWithFrame(
+      self.view.bounds,
+      collectionViewLayout=self.generateLayout(),
+    )
+    self.view.addSubview_(collectionView)
+    autoresizingMask = UIViewAutoresizing.flexibleWidth | UIViewAutoresizing.flexibleHeight
+    collectionView.autoresizingMask = autoresizingMask
+
+    self.outlineCollectionView = collectionView
+
+  @objc_method
+  def generateLayout(self) -> ObjCInstance:
+    appearance = UICollectionLayoutListAppearance.sidebar
+    listConfiguration = UICollectionLayoutListConfiguration.alloc(
+    ).initWithAppearance_(appearance)
+    layout = UICollectionViewCompositionalLayout.layoutWithListConfiguration_(
+      listConfiguration)
+    return layout
 
 
 def main() -> None:
