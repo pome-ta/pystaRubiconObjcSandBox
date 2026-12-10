@@ -5,6 +5,7 @@
 
 
 
+
 ## `UICollectionView`、`UICollectionViewDiffableDataSource` の rubicon(objc) 実装
 
 [pystaUIKitCatalogChallenge/memo.md at fb76d557bf66505cc5ad5db2cb7e890fdf5fd06e · pome-ta/pystaUIKitCatalogChallenge · GitHub](https://github.com/pome-ta/pystaUIKitCatalogChallenge/blob/fb76d557bf66505cc5ad5db2cb7e890fdf5fd06e/memo.md?plain=1#L682)
@@ -25,9 +26,10 @@
 - [UICollectionViewCellRegistration | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcellregistration)
   - [registrationWithCellClass:configurationHandler: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcellregistration/registrationwithcellclass:configurationhandler:)
   - [UICollectionViewListCell | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewlistcell?language=objc)
-- [UICollectionViewDiffableDataSource(Reference) | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference)
+- [UICollectionViewDiffableDataSource(Reference) | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference?language=objc)
   - [initWithCollectionView:cellProvider: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference/init%28collectionview:cellprovider:%29?language=objc)
   - [dequeueConfiguredReusableCellWithRegistration:forIndexPath:item: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionview/dequeueconfiguredreusablecellwithregistration:forindexpath:item:?changes=_3&language=objc)
+  - [applySnapshot:toSection:animatingDifferences: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference/applysnapshot%28_%3AtoSection:animatingDifferences:%29?language=objc)
 - [NSDiffableDataSourceSectionSnapshot(Reference) | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesectionsnapshotreference?language=objc)
 - [appendItems:intoParentItem: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesectionsnapshotreference/appenditems%28_%3Aintoparentitem:%29?language=objc)
 

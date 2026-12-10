@@ -431,11 +431,15 @@ class OutlineViewController(UIViewController):
         )
       return cell.ptr
 
-    dataSource = UICollectionViewDiffableDataSource.alloc(
+    self.dataSource = UICollectionViewDiffableDataSource.alloc(
     ).initWithCollectionView(
       self.outlineCollectionView,
       cellProvider=dataSourceCellProvider,
     )
+
+    snapshot = self.initialSnapshot()
+    
+    self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, 0, False)
 
   @objc_method
   def generateLayout(self) -> ObjCInstance:
@@ -457,9 +461,10 @@ class OutlineViewController(UIViewController):
       snapshot.appendItems_intoParentItem_(menuItems, parent)
       for menuItem in menuItems:
         if menuItem.subitems is not None:
-          appendItems_intoParentItem_(menuItem.subitems, menuItem)
+          addItems_toParent_(menuItem.subitems, menuItem)
 
     addItems_toParent_(self.menuItems, None)
+
     return snapshot
 
 
