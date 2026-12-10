@@ -46,7 +46,8 @@ MenuButtonViewController = 'MenuButtonViewController'
 DefaultPageControlViewController = 'DefaultPageControlViewController'
 CustomPageControlViewController = 'CustomPageControlViewController'
 DefaultSearchBarViewController = 'DefaultSearchBarViewController'
-SegmentedControlViewController='SegmentedControlViewController'
+SegmentedControlViewController = 'SegmentedControlViewController'
+ActivityIndicatorViewController = 'ActivityIndicatorViewController'
 
 from rbedge import pdbr
 
@@ -105,6 +106,7 @@ class OutlineItem(NSObject):
 
 class OutlineViewController(UIViewController):
 
+  dataSource = objc_property()
   outlineCollectionView: UICollectionView = objc_property()
   menuItems: ObjCInstance | list = objc_property()
 
@@ -169,10 +171,9 @@ class OutlineViewController(UIViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
 
-    hoge = ObjCInstance(None)
-    #pdbr.state(hoge)
-    print(hoge is None)
-
+    self.menuItems = self.defaultMenuItems()
+    #pdbr.state(self.menuItems)
+    print(self.dataSource)
     # --- collectionView
     self.configureCollectionView()
     self.configureDataSource()
@@ -244,6 +245,7 @@ class OutlineViewController(UIViewController):
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
+  # todo: 取り回し要検討
   @objc_method
   def defaultMenuItems(self) -> ObjCInstance:
     # UIButtonのグループ化対象を決定します
@@ -303,8 +305,6 @@ class OutlineViewController(UIViewController):
           ),
         ],
       ),
-      
-      
       OutlineItem.alloc().initWithTitle(
         localizedString('SegmentedControlsTitle'),
         imageName='square.split.3x1',
@@ -312,21 +312,31 @@ class OutlineViewController(UIViewController):
         subitems=None,
       ),
     ]
-    controlsOutlineItem = [
-      OutlineItem.alloc().initWithTitle(
-        localizedString('Controls'),
-        imageName='slider.horizontal.3',
-        storyboardName=None,
-        subitems=controlsSubItems,
-      ),
-    ]
-    viewsOutlineItem = []
+    controlsOutlineItem = OutlineItem.alloc().initWithTitle(
+      localizedString('Controls'),
+      imageName='slider.horizontal.3',
+      storyboardName=None,
+      subitems=controlsSubItems,
+    )
+    viewsOutlineItem = OutlineItem.alloc().initWithTitle(
+      localizedString('Views'),
+      imageName='rectangle.stack.person.crop',
+      storyboardName=None,
+      subitems=[
+        OutlineItem.alloc().initWithTitle(
+          localizedString('ActivityIndicatorsTitle'),
+          imageName=None,
+          storyboardName=ActivityIndicatorViewController,
+          subitems=None,
+        )
+      ],
+    )
     pickersOutlineItem = []
 
     return at([
       controlsOutlineItem,
       viewsOutlineItem,
-      pickersOutlineItem,
+      #pickersOutlineItem,
     ])
 
   # MARK: - UICollectionViewDiffableDataSource
@@ -344,7 +354,22 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def configureDataSource(self) -> None:
-    pass
+
+    @Block
+    def containerCellRegistrationHandler(
+      _cell: objc_id,
+      _indexPath: objc_id,
+      _menuItem: objc_id,
+    ) -> None:
+      cell = ObjCInstance(_cell)
+      indexPath = ObjCInstance(_indexPath)
+      menuItem = ObjCInstance(_menuItem)
+      print(cell)
+
+    containerCellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
+      UICollectionViewListCell,
+      configurationHandler=containerCellRegistrationHandler,
+    )
 
   @objc_method
   def generateLayout(self) -> ObjCInstance:
