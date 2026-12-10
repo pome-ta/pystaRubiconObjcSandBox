@@ -22,6 +22,9 @@ from pyrubicon.objc import (
   ObjCInstance,
   objc_method,
   objc_property,
+  at,
+  Block,
+  NSObject,
 )  # api
 from pyrubicon.objc import (
   send_super,
@@ -34,6 +37,16 @@ from objc_frameworks.UIKit.UIView import UIViewAutoresizing
 from objc_frameworks.UIKit.UICollectionLayoutList import UICollectionLayoutListAppearance
 
 from rbedge.extension import add_extension
+
+from py_utils.localizableStrings import localizedString
+
+# --- import controllers
+ButtonViewController = 'ButtonViewController'
+MenuButtonViewController = 'MenuButtonViewController'
+DefaultPageControlViewController = 'DefaultPageControlViewController'
+CustomPageControlViewController = 'CustomPageControlViewController'
+DefaultSearchBarViewController = 'DefaultSearchBarViewController'
+SegmentedControlViewController='SegmentedControlViewController'
 
 from rbedge import pdbr
 
@@ -51,9 +64,49 @@ UICollectionViewCellRegistration = ObjCClass(
 UICollectionViewListCell = ObjCClass('UICollectionViewListCell')
 
 
+class OutlineItem(NSObject):
+
+  title: ObjCInstance | str = objc_property()
+  imageName: ObjCInstance | str | None = objc_property()
+  storyboardName: ObjCInstance | str | None = objc_property()
+  subitems: ObjCInstance | list | None = objc_property()
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
+
+  @objc_method
+  def initWithTitle_imageName_storyboardName_subitems_(
+    self,
+    title,
+    imageName,
+    storyboardName,
+    subitems,
+  ) -> ObjCInstance:
+    self = ObjCInstance(send_super(
+      __class__,
+      self,
+      'init',
+      restype=objc_id,
+    ))
+    #print(f'\t{NSStringFromClass(__class__)}: initWithTitle_imageName_storyboardName_subitems_')
+    if self is None:
+      return
+
+    self.title = title
+    self.imageName = imageName
+    self.storyboardName = storyboardName
+    self.subitems = subitems
+
+    return self
+
+
 class OutlineViewController(UIViewController):
 
   outlineCollectionView: UICollectionView = objc_property()
+  menuItems: ObjCInstance | list = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -90,6 +143,8 @@ class OutlineViewController(UIViewController):
     if self is None:
       return None
 
+    self.menuItems = []
+
     return self
 
   @objc_method
@@ -113,6 +168,10 @@ class OutlineViewController(UIViewController):
     #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
+
+    hoge = ObjCInstance(None)
+    #pdbr.state(hoge)
+    print(hoge is None)
 
     # --- collectionView
     self.configureCollectionView()
@@ -184,6 +243,91 @@ class OutlineViewController(UIViewController):
       restype=None,
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
+
+  @objc_method
+  def defaultMenuItems(self) -> ObjCInstance:
+    # UIButtonのグループ化対象を決定します
+    buttonItems = [
+      OutlineItem.alloc().initWithTitle(
+        localizedString('ButtonsTitle'),
+        imageName='rectangle',
+        storyboardName=ButtonViewController,
+        subitems=None,
+      ),
+      OutlineItem.alloc().initWithTitle(
+        localizedString('MenuButtonsTitle'),
+        imageName='list.bullet.rectangle',
+        storyboardName=MenuButtonViewController,
+        subitems=None,
+      ),
+    ]
+    # iPadでは、UIButtonsに対してUIPointerInteractionが適用されます
+    # todo: 未実装
+
+    controlsSubItems = [
+      OutlineItem.alloc().initWithTitle(
+        localizedString('ButtonsTitle'),
+        imageName='rectangle.on.rectangle',
+        storyboardName=None,
+        subitems=buttonItems,
+      ),
+      OutlineItem.alloc().initWithTitle(
+        localizedString('PageControlTitle'),
+        imageName='photo.on.rectangle',
+        storyboardName=None,
+        subitems=[
+          OutlineItem.alloc().initWithTitle(
+            localizedString('DefaultPageControlTitle'),
+            imageName=None,
+            storyboardName=DefaultPageControlViewController,
+            subitems=None,
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('CustomPageControlTitle'),
+            imageName=None,
+            storyboardName=CustomPageControlViewController,
+            subitems=None,
+          ),
+        ],
+      ),
+      OutlineItem.alloc().initWithTitle(
+        localizedString('SearchBarsTitle'),
+        imageName='magnifyingglass',
+        storyboardName=None,
+        subitems=[
+          OutlineItem.alloc().initWithTitle(
+            localizedString('DefaultSearchBarTitle'),
+            imageName=None,
+            storyboardName=DefaultSearchBarViewController,
+            subitems=None,
+          ),
+        ],
+      ),
+      
+      
+      OutlineItem.alloc().initWithTitle(
+        localizedString('SegmentedControlsTitle'),
+        imageName='square.split.3x1',
+        storyboardName=SegmentedControlViewController,
+        subitems=None,
+      ),
+    ]
+    controlsOutlineItem = [
+      OutlineItem.alloc().initWithTitle(
+        localizedString('Controls'),
+        imageName='slider.horizontal.3',
+        storyboardName=None,
+        subitems=controlsSubItems,
+      ),
+    ]
+    viewsOutlineItem = []
+    pickersOutlineItem = []
+
+    return at([
+      controlsOutlineItem,
+      viewsOutlineItem,
+      pickersOutlineItem,
+    ])
 
   # MARK: - UICollectionViewDiffableDataSource
   @objc_method
