@@ -70,6 +70,9 @@ UICollectionViewDiffableDataSource = ObjCClass(
 NSDiffableDataSourceSectionSnapshot = ObjCClass(
   'NSDiffableDataSourceSectionSnapshot')
 
+#
+NSDiffableDataSourceSnapshot = ObjCClass('NSDiffableDataSourceSnapshot')
+
 
 class OutlineItem(NSObject):
 
@@ -337,11 +340,26 @@ class OutlineViewController(UIViewController):
       ],
     )
     pickersOutlineItem = []
-
+    '''
     self.menuItems = [
       controlsOutlineItem,
       viewsOutlineItem,
       #pickersOutlineItem,
+    ]
+    '''
+    self.menuItems = [
+      OutlineItem.alloc().initWithTitle(
+        localizedString('Controls'),
+        imageName='slider.horizontal.3',
+        storyboardName=None,
+        subitems=None,
+      ),
+      OutlineItem.alloc().initWithTitle(
+        localizedString('DefaultPageControlTitle'),
+        imageName='slider.horizontal.3',
+        storyboardName=None,
+        subitems=None,
+      ),
     ]
 
   # MARK: - UICollectionViewDiffableDataSource
@@ -359,7 +377,7 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def configureDataSource(self) -> None:
-
+    '''
     @Block
     def containerCellRegistrationHandler(
       _cell: objc_id,
@@ -369,14 +387,34 @@ class OutlineViewController(UIViewController):
       cell = ObjCInstance(_cell)
       indexPath = ObjCInstance(_indexPath)
       menuItem = ObjCInstance(_menuItem)
-      print(cell)
+      #print(cell)
       # 開閉
+      contentConfiguration = cell.defaultContentConfiguration()
+      contentConfiguration.text = menuItem.title
+      cell.contentConfiguration = contentConfiguration
+    '''
+
+    def containerCellRegistrationHandler(
+      cell: ObjCInstance,
+      indexPath: ObjCInstance,
+      menuItem: ObjCInstance,
+    ) -> None:
+      '''
+      cell = ObjCInstance(_cell)
+      indexPath = ObjCInstance(_indexPath)
+      menuItem = ObjCInstance(_menuItem)
+      '''
+      #print(cell)
+      # 開閉
+      contentConfiguration = cell.defaultContentConfiguration()
+      contentConfiguration.text = menuItem.title
+      cell.contentConfiguration = contentConfiguration
 
     containerCellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
       UICollectionViewListCell,
       configurationHandler=containerCellRegistrationHandler,
     )
-
+    '''
     @Block
     def cellRegistrationHandler(
       _cell: objc_id,
@@ -386,8 +424,26 @@ class OutlineViewController(UIViewController):
       cell = ObjCInstance(_cell)
       indexPath = ObjCInstance(_indexPath)
       menuItem = ObjCInstance(_menuItem)
-      print(cell)
-      # title
+      #print(cell)
+      contentConfiguration = cell.defaultContentConfiguration()
+      contentConfiguration.text = menuItem.title
+      cell.contentConfiguration = contentConfiguration
+    '''
+
+    def cellRegistrationHandler(
+      cell: ObjCInstance,
+      indexPath: ObjCInstance,
+      menuItem: ObjCInstance,
+    ) -> None:
+      '''
+      cell = ObjCInstance(_cell)
+      indexPath = ObjCInstance(_indexPath)
+      menuItem = ObjCInstance(_menuItem)
+      '''
+      #print(cell)
+      contentConfiguration = cell.defaultContentConfiguration()
+      contentConfiguration.text = menuItem.title
+      cell.contentConfiguration = contentConfiguration
 
     cellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
       UICollectionViewListCell,
@@ -395,7 +451,7 @@ class OutlineViewController(UIViewController):
     )
 
     @Block
-    def dataSourceCellProvider(
+    def _dataSourceCellProvider(
       _collectionView: objc_id,
       _indexPath: objc_id,
       _item: objc_id,
@@ -420,16 +476,81 @@ class OutlineViewController(UIViewController):
       if item.subitems is None:
         cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
           cellRegistration,
-          indexPath=indexPath,
+          forIndexPath=indexPath,
           item=item,
         )
       else:
         cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
           containerCellRegistration,
-          indexPath=indexPath,
+          forIndexPath=indexPath,
           item=item,
         )
       return cell.ptr
+
+    def dataSourceCellProvider(
+      collectionView: ObjCInstance,
+      indexPath: ObjCInstance,
+      item: ObjCInstance,
+    ) -> ObjCInstance:
+      '''
+      collectionView = ObjCInstance(_collectionView)
+      indexPath = ObjCInstance(_indexPath)
+      item = ObjCInstance(_item)
+      '''
+
+      # セルを返す
+      '''
+      cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
+        cellRegistration,
+        indexPath=indexPath,
+        item=item,
+      ) if item.subitems is None else collectionView.dequeueConfiguredReusableCellWithRegistration(
+        cellRegistration,
+        indexPath=indexPath,
+        item=item,
+      )
+      '''
+      '''
+      cell: UICollectionViewListCell
+      if item.subitems is None:
+        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
+          cellRegistration,
+          forIndexPath=indexPath,
+          item=item,
+        )
+      else:
+        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
+          containerCellRegistration,
+          forIndexPath=indexPath,
+          item=item,
+        )
+      return cell
+      '''
+      if item.subitems is None:
+        return collectionView.dequeueConfiguredReusableCellWithRegistration(
+          cellRegistration,
+          forIndexPath=indexPath,
+          item=item,
+        )
+      else:
+        return collectionView.dequeueConfiguredReusableCellWithRegistration(
+          containerCellRegistration,
+          forIndexPath=indexPath,
+          item=item,
+        )
+
+    def predataSourceCellProvider(
+      collectionView: ObjCInstance,
+      indexPath: ObjCInstance,
+      item: ObjCInstance,
+    ) -> ObjCInstance:
+      return collectionView.dequeueConfiguredReusableCellWithRegistration(
+        containerCellRegistration,
+        forIndexPath=indexPath,
+        item=item,
+      )
+
+    #self.dataSource = UICollectionViewDiffableDataSource.alloc().initWithCollectionView(self.outlineCollectionView,cellProvider=dataSourceCellProvider,)
 
     self.dataSource = UICollectionViewDiffableDataSource.alloc(
     ).initWithCollectionView(
@@ -438,8 +559,11 @@ class OutlineViewController(UIViewController):
     )
 
     snapshot = self.initialSnapshot()
-    
-    self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, 0, False)
+
+    #pdbr.state(snapshot)
+
+    #self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, '0', False)
+    #self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, '0', False)
 
   @objc_method
   def generateLayout(self) -> ObjCInstance:
@@ -452,7 +576,8 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def initialSnapshot(self) -> ObjCInstance:
-    snapshot = NSDiffableDataSourceSectionSnapshot.new()
+    #snapshot = NSDiffableDataSourceSectionSnapshot.new()
+    snapshot = NSDiffableDataSourceSnapshot.new()
 
     def addItems_toParent_(
       menuItems: list[OutlineItem],
@@ -463,7 +588,10 @@ class OutlineViewController(UIViewController):
         if menuItem.subitems is not None:
           addItems_toParent_(menuItem.subitems, menuItem)
 
-    addItems_toParent_(self.menuItems, None)
+    #addItems_toParent_(self.menuItems, None)
+
+    #snapshot.appendSectionsWithIdentifiers_()
+    #snapshot.appendItemsWithIdentifiers_intoSectionWithIdentifier_(self.menuItems)
 
     return snapshot
 
