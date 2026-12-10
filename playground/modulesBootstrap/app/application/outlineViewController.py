@@ -31,6 +31,8 @@ from pyrubicon.objc import (
   objc_id,
 )  # runtime
 from pyrubicon.objc import NSInteger  # types  # use in Annotations
+# todo: `NSNumber.numberWithInt_(0)` ?
+from pyrubicon.objc.api import NSNumber
 
 from objc_frameworks.Foundation import NSStringFromClass
 from objc_frameworks.UIKit.UIView import UIViewAutoresizing
@@ -63,6 +65,10 @@ UICollectionViewCompositionalLayout = ObjCClass(
 UICollectionViewCellRegistration = ObjCClass(
   'UICollectionViewCellRegistration')
 UICollectionViewListCell = ObjCClass('UICollectionViewListCell')
+UICollectionViewDiffableDataSource = ObjCClass(
+  'UICollectionViewDiffableDataSource')
+NSDiffableDataSourceSectionSnapshot = ObjCClass(
+  'NSDiffableDataSourceSectionSnapshot')
 
 
 class OutlineItem(NSObject):
@@ -75,7 +81,7 @@ class OutlineItem(NSObject):
   @objc_method
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
-    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    #print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
     pass
 
   @objc_method
@@ -106,7 +112,7 @@ class OutlineItem(NSObject):
 
 class OutlineViewController(UIViewController):
 
-  dataSource = objc_property()
+  dataSource: UICollectionViewDiffableDataSource = objc_property()
   outlineCollectionView: UICollectionView = objc_property()
   menuItems: ObjCInstance | list = objc_property()
 
@@ -171,9 +177,8 @@ class OutlineViewController(UIViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
 
-    self.menuItems = self.defaultMenuItems()
-    #pdbr.state(self.menuItems)
-    print(self.dataSource)
+    self.configureMenuItems()
+
     # --- collectionView
     self.configureCollectionView()
     self.configureDataSource()
@@ -247,7 +252,7 @@ class OutlineViewController(UIViewController):
 
   # todo: 取り回し要検討
   @objc_method
-  def defaultMenuItems(self) -> ObjCInstance:
+  def configureMenuItems(self) -> None:
     # UIButtonのグループ化対象を決定します
     buttonItems = [
       OutlineItem.alloc().initWithTitle(
@@ -333,11 +338,11 @@ class OutlineViewController(UIViewController):
     )
     pickersOutlineItem = []
 
-    return at([
+    self.menuItems = [
       controlsOutlineItem,
       viewsOutlineItem,
       #pickersOutlineItem,
-    ])
+    ]
 
   # MARK: - UICollectionViewDiffableDataSource
   @objc_method
@@ -365,10 +370,71 @@ class OutlineViewController(UIViewController):
       indexPath = ObjCInstance(_indexPath)
       menuItem = ObjCInstance(_menuItem)
       print(cell)
+      # 開閉
 
     containerCellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
       UICollectionViewListCell,
       configurationHandler=containerCellRegistrationHandler,
+    )
+
+    @Block
+    def cellRegistrationHandler(
+      _cell: objc_id,
+      _indexPath: objc_id,
+      _menuItem: objc_id,
+    ) -> None:
+      cell = ObjCInstance(_cell)
+      indexPath = ObjCInstance(_indexPath)
+      menuItem = ObjCInstance(_menuItem)
+      print(cell)
+      # title
+
+    cellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
+      UICollectionViewListCell,
+      configurationHandler=cellRegistrationHandler,
+    )
+
+    @Block
+    def dataSourceCellProvider(
+      _collectionView: objc_id,
+      _indexPath: objc_id,
+      _item: objc_id,
+    ) -> objc_id:
+      collectionView = ObjCInstance(_collectionView)
+      indexPath = ObjCInstance(_indexPath)
+      item = ObjCInstance(_item)
+
+      # セルを返す
+      '''
+      cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
+        cellRegistration,
+        indexPath=indexPath,
+        item=item,
+      ) if item.subitems is None else collectionView.dequeueConfiguredReusableCellWithRegistration(
+        cellRegistration,
+        indexPath=indexPath,
+        item=item,
+      )
+      '''
+      cell: UICollectionViewListCell
+      if item.subitems is None:
+        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
+          cellRegistration,
+          indexPath=indexPath,
+          item=item,
+        )
+      else:
+        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
+          containerCellRegistration,
+          indexPath=indexPath,
+          item=item,
+        )
+      return cell.ptr
+
+    dataSource = UICollectionViewDiffableDataSource.alloc(
+    ).initWithCollectionView(
+      self.outlineCollectionView,
+      cellProvider=dataSourceCellProvider,
     )
 
   @objc_method
@@ -379,6 +445,22 @@ class OutlineViewController(UIViewController):
     layout = UICollectionViewCompositionalLayout.layoutWithListConfiguration_(
       listConfiguration)
     return layout
+
+  @objc_method
+  def initialSnapshot(self) -> ObjCInstance:
+    snapshot = NSDiffableDataSourceSectionSnapshot.new()
+
+    def addItems_toParent_(
+      menuItems: list[OutlineItem],
+      parent: OutlineItem | None,
+    ) -> None:
+      snapshot.appendItems_intoParentItem_(menuItems, parent)
+      for menuItem in menuItems:
+        if menuItem.subitems is not None:
+          appendItems_intoParentItem_(menuItem.subitems, menuItem)
+
+    addItems_toParent_(self.menuItems, None)
+    return snapshot
 
 
 def main() -> None:
