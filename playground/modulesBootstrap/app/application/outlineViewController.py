@@ -16,6 +16,7 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 
 import ctypes
+from enum import Enum, auto
 
 from pyrubicon.objc import (
   ObjCClass,
@@ -72,6 +73,10 @@ NSDiffableDataSourceSectionSnapshot = ObjCClass(
 
 #
 NSDiffableDataSourceSnapshot = ObjCClass('NSDiffableDataSourceSnapshot')
+
+
+class Section(Enum):
+  main = auto()
 
 
 class OutlineItem(NSObject):
@@ -377,7 +382,7 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def configureDataSource(self) -> None:
-    
+
     #@Block
     def containerCellRegistrationHandler(
       cell_ptr: objc_id,
@@ -393,40 +398,22 @@ class OutlineViewController(UIViewController):
       # タイトルのみ
       contentConfiguration.text = menuItem.title
       cell.contentConfiguration = contentConfiguration
-    
-
-
 
     containerCellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
       UICollectionViewListCell,
       configurationHandler=containerCellRegistrationHandler,
     )
-    '''
-    @Block
-    def cellRegistrationHandler(
-      _cell: objc_id,
-      _indexPath: objc_id,
-      _menuItem: objc_id,
-    ) -> None:
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
-      #print(cell)
-      contentConfiguration = cell.defaultContentConfiguration()
-      contentConfiguration.text = menuItem.title
-      cell.contentConfiguration = contentConfiguration
-    '''
 
     def cellRegistrationHandler(
-      cell: ObjCInstance,
-      indexPath: ObjCInstance,
-      menuItem: ObjCInstance,
+      cell_ptr: objc_id,
+      indexPath_ptr: objc_id,
+      menuItem_ptr: objc_id,
     ) -> None:
-      '''
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
-      '''
+
+      cell = ObjCInstance(cell_ptr)
+      indexPath = ObjCInstance(indexPath_ptr)
+      menuItem = ObjCInstance(menuItem_ptr)
+
       #print(cell)
       contentConfiguration = cell.defaultContentConfiguration()
       contentConfiguration.text = menuItem.title
@@ -437,67 +424,17 @@ class OutlineViewController(UIViewController):
       configurationHandler=cellRegistrationHandler,
     )
 
-    @Block
-    def _dataSourceCellProvider(
-      _collectionView: objc_id,
-      _indexPath: objc_id,
-      _item: objc_id,
-    ) -> objc_id:
-      collectionView = ObjCInstance(_collectionView)
-      indexPath = ObjCInstance(_indexPath)
-      item = ObjCInstance(_item)
-
-      # セルを返す
-      '''
-      cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-        cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      ) if item.subitems is None else collectionView.dequeueConfiguredReusableCellWithRegistration(
-        cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      )
-      '''
-      cell: UICollectionViewListCell
-      if item.subitems is None:
-        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-          cellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      else:
-        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-          containerCellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      return cell.ptr
-
+    #@Block
     def dataSourceCellProvider(
-      collectionView: ObjCInstance,
-      indexPath: ObjCInstance,
-      item: ObjCInstance,
-    ) -> ObjCInstance:
-      '''
-      collectionView = ObjCInstance(_collectionView)
-      indexPath = ObjCInstance(_indexPath)
-      item = ObjCInstance(_item)
-      '''
+      collectionView_ptr: objc_id,
+      indexPath_ptr: objc_id,
+      item_ptr: objc_id,
+    ) -> objc_id:
+      collectionView = ObjCInstance(collectionView_ptr)
+      indexPath = ObjCInstance(indexPath_ptr)
+      item = ObjCInstance(item_ptr)
 
       # セルを返す
-      '''
-      cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-        cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      ) if item.subitems is None else collectionView.dequeueConfiguredReusableCellWithRegistration(
-        cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      )
-      '''
-      '''
       cell: UICollectionViewListCell
       if item.subitems is None:
         cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
@@ -511,33 +448,7 @@ class OutlineViewController(UIViewController):
           forIndexPath=indexPath,
           item=item,
         )
-      return cell
-      '''
-      if item.subitems is None:
-        return collectionView.dequeueConfiguredReusableCellWithRegistration(
-          cellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      else:
-        return collectionView.dequeueConfiguredReusableCellWithRegistration(
-          containerCellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-
-    def predataSourceCellProvider(
-      collectionView: ObjCInstance,
-      indexPath: ObjCInstance,
-      item: ObjCInstance,
-    ) -> ObjCInstance:
-      return collectionView.dequeueConfiguredReusableCellWithRegistration(
-        containerCellRegistration,
-        forIndexPath=indexPath,
-        item=item,
-      )
-
-    #self.dataSource = UICollectionViewDiffableDataSource.alloc().initWithCollectionView(self.outlineCollectionView,cellProvider=dataSourceCellProvider,)
+      return cell.ptr.value
 
     self.dataSource = UICollectionViewDiffableDataSource.alloc(
     ).initWithCollectionView(
@@ -547,10 +458,11 @@ class OutlineViewController(UIViewController):
 
     snapshot = self.initialSnapshot()
 
-    #pdbr.state(snapshot)
-
     #self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, '0', False)
-    #self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, '0', False)
+    self.dataSource.applySnapshot(
+      snapshot,
+      animatingDifferences=False,
+    )
 
   @objc_method
   def generateLayout(self) -> ObjCInstance:
@@ -577,9 +489,11 @@ class OutlineViewController(UIViewController):
 
     #addItems_toParent_(self.menuItems, None)
 
-    #snapshot.appendSectionsWithIdentifiers_()
-    #snapshot.appendItemsWithIdentifiers_intoSectionWithIdentifier_(self.menuItems)
-
+    snapshot.appendSectionsWithIdentifiers_([Section.main])
+    snapshot.appendItemsWithIdentifiers(
+      self.menuItems,
+      intoSectionWithIdentifier=Section.main,
+    )
     return snapshot
 
 
