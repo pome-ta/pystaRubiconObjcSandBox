@@ -4,6 +4,8 @@
 
 ## 避難
 
+<details>
+
 <summary>折りたたまれるタイトル</summary>
 
 ```python
