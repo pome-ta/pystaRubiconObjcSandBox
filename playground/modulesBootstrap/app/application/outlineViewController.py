@@ -187,63 +187,6 @@ class OutlineViewController(UIViewController):
     self.configureDataSource()
 
   @objc_method
-  def viewWillAppear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewWillAppear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
-
-  @objc_method
-  def viewDidAppear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewDidAppear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
-    #pdbr.state(self.outlineCollectionView)
-
-  @objc_method
-  def viewWillDisappear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewWillDisappear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
-
-  @objc_method
-  def viewDidDisappear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewDidDisappear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewDidDisappear_')
-
-  @objc_method
   def didReceiveMemoryWarning(self) -> None:
     send_super(
       __class__,
@@ -256,97 +199,7 @@ class OutlineViewController(UIViewController):
   # todo: 取り回し要検討
   @objc_method
   def configureMenuItems(self) -> None:
-    # UIButtonのグループ化対象を決定します
-    buttonItems = [
-      OutlineItem.alloc().initWithTitle(
-        localizedString('ButtonsTitle'),
-        imageName='rectangle',
-        storyboardName=ButtonViewController,
-        subitems=None,
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('MenuButtonsTitle'),
-        imageName='list.bullet.rectangle',
-        storyboardName=MenuButtonViewController,
-        subitems=None,
-      ),
-    ]
-    # iPadでは、UIButtonsに対してUIPointerInteractionが適用されます
-    # todo: 未実装
 
-    controlsSubItems = [
-      OutlineItem.alloc().initWithTitle(
-        localizedString('ButtonsTitle'),
-        imageName='rectangle.on.rectangle',
-        storyboardName=None,
-        subitems=buttonItems,
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('PageControlTitle'),
-        imageName='photo.on.rectangle',
-        storyboardName=None,
-        subitems=[
-          OutlineItem.alloc().initWithTitle(
-            localizedString('DefaultPageControlTitle'),
-            imageName=None,
-            storyboardName=DefaultPageControlViewController,
-            subitems=None,
-          ),
-          OutlineItem.alloc().initWithTitle(
-            localizedString('CustomPageControlTitle'),
-            imageName=None,
-            storyboardName=CustomPageControlViewController,
-            subitems=None,
-          ),
-        ],
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('SearchBarsTitle'),
-        imageName='magnifyingglass',
-        storyboardName=None,
-        subitems=[
-          OutlineItem.alloc().initWithTitle(
-            localizedString('DefaultSearchBarTitle'),
-            imageName=None,
-            storyboardName=DefaultSearchBarViewController,
-            subitems=None,
-          ),
-        ],
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('SegmentedControlsTitle'),
-        imageName='square.split.3x1',
-        storyboardName=SegmentedControlViewController,
-        subitems=None,
-      ),
-    ]
-    controlsOutlineItem = OutlineItem.alloc().initWithTitle(
-      localizedString('Controls'),
-      imageName='slider.horizontal.3',
-      storyboardName=None,
-      subitems=controlsSubItems,
-    )
-    viewsOutlineItem = OutlineItem.alloc().initWithTitle(
-      localizedString('Views'),
-      imageName='rectangle.stack.person.crop',
-      storyboardName=None,
-      subitems=[
-        OutlineItem.alloc().initWithTitle(
-          localizedString('ActivityIndicatorsTitle'),
-          imageName=None,
-          storyboardName=ActivityIndicatorViewController,
-          subitems=None,
-        )
-      ],
-    )
-    pickersOutlineItem = []
-    '''
-    self.menuItems = [
-      controlsOutlineItem,
-      viewsOutlineItem,
-      #pickersOutlineItem,
-    ]
-    '''
     self.menuItems = [
       OutlineItem.alloc().initWithTitle(
         localizedString('Controls'),
@@ -377,70 +230,17 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def configureDataSource(self) -> None:
-    '''
-    @Block
-    def containerCellRegistrationHandler(
-      _cell: objc_id,
-      _indexPath: objc_id,
-      _menuItem: objc_id,
-    ) -> None:
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
-      #print(cell)
-      # 開閉
-      contentConfiguration = cell.defaultContentConfiguration()
-      contentConfiguration.text = menuItem.title
-      cell.contentConfiguration = contentConfiguration
-    '''
 
-    def containerCellRegistrationHandler(
-      cell: ObjCInstance,
-      indexPath: ObjCInstance,
-      menuItem: ObjCInstance,
-    ) -> None:
-      '''
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
-      '''
-      #print(cell)
-      # 開閉
-      contentConfiguration = cell.defaultContentConfiguration()
-      contentConfiguration.text = menuItem.title
-      cell.contentConfiguration = contentConfiguration
-
-    containerCellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
-      UICollectionViewListCell,
-      configurationHandler=containerCellRegistrationHandler,
-    )
-    '''
-    @Block
+    #@Block
     def cellRegistrationHandler(
-      _cell: objc_id,
-      _indexPath: objc_id,
-      _menuItem: objc_id,
+      cell_ptr: objc_id,
+      indexPath_ptr: objc_id,
+      menuItem_ptr: objc_id,
     ) -> None:
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
-      #print(cell)
-      contentConfiguration = cell.defaultContentConfiguration()
-      contentConfiguration.text = menuItem.title
-      cell.contentConfiguration = contentConfiguration
-    '''
+      cell = ObjCInstance(cell_ptr)
+      indexPath = ObjCInstance(indexPath_ptr)
+      menuItem = ObjCInstance(menuItem_ptr)
 
-    def cellRegistrationHandler(
-      cell: ObjCInstance,
-      indexPath: ObjCInstance,
-      menuItem: ObjCInstance,
-    ) -> None:
-      '''
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
-      '''
-      #print(cell)
       contentConfiguration = cell.defaultContentConfiguration()
       contentConfiguration.text = menuItem.title
       cell.contentConfiguration = contentConfiguration
@@ -450,107 +250,24 @@ class OutlineViewController(UIViewController):
       configurationHandler=cellRegistrationHandler,
     )
 
-    @Block
-    def _dataSourceCellProvider(
-      _collectionView: objc_id,
-      _indexPath: objc_id,
-      _item: objc_id,
-    ) -> objc_id:
-      collectionView = ObjCInstance(_collectionView)
-      indexPath = ObjCInstance(_indexPath)
-      item = ObjCInstance(_item)
-
-      # セルを返す
-      '''
-      cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-        cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      ) if item.subitems is None else collectionView.dequeueConfiguredReusableCellWithRegistration(
-        cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      )
-      '''
-      cell: UICollectionViewListCell
-      if item.subitems is None:
-        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-          cellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      else:
-        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-          containerCellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      return cell.ptr
-
+    #@Block
     def dataSourceCellProvider(
-      collectionView: ObjCInstance,
-      indexPath: ObjCInstance,
-      item: ObjCInstance,
-    ) -> ObjCInstance:
-      '''
-      collectionView = ObjCInstance(_collectionView)
-      indexPath = ObjCInstance(_indexPath)
-      item = ObjCInstance(_item)
-      '''
+      collectionView_ptr: objc_id,
+      indexPath_ptr: objc_id,
+      item_ptr: objc_id,
+    ) -> objc_id:
 
-      # セルを返す
-      '''
+      collectionView = ObjCInstance(collectionView_ptr)
+      indexPath = ObjCInstance(indexPath_ptr)
+      item = ObjCInstance(item_ptr)
+
       cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
         cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      ) if item.subitems is None else collectionView.dequeueConfiguredReusableCellWithRegistration(
-        cellRegistration,
-        indexPath=indexPath,
-        item=item,
-      )
-      '''
-      '''
-      cell: UICollectionViewListCell
-      if item.subitems is None:
-        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-          cellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      else:
-        cell = collectionView.dequeueConfiguredReusableCellWithRegistration(
-          containerCellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      return cell
-      '''
-      if item.subitems is None:
-        return collectionView.dequeueConfiguredReusableCellWithRegistration(
-          cellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-      else:
-        return collectionView.dequeueConfiguredReusableCellWithRegistration(
-          containerCellRegistration,
-          forIndexPath=indexPath,
-          item=item,
-        )
-
-    def predataSourceCellProvider(
-      collectionView: ObjCInstance,
-      indexPath: ObjCInstance,
-      item: ObjCInstance,
-    ) -> ObjCInstance:
-      return collectionView.dequeueConfiguredReusableCellWithRegistration(
-        containerCellRegistration,
         forIndexPath=indexPath,
         item=item,
       )
 
-    #self.dataSource = UICollectionViewDiffableDataSource.alloc().initWithCollectionView(self.outlineCollectionView,cellProvider=dataSourceCellProvider,)
+      return cell.ptr.value
 
     self.dataSource = UICollectionViewDiffableDataSource.alloc(
     ).initWithCollectionView(
@@ -559,11 +276,10 @@ class OutlineViewController(UIViewController):
     )
 
     snapshot = self.initialSnapshot()
-
-    #pdbr.state(snapshot)
-
-    #self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, '0', False)
-    #self.dataSource.applySnapshot_toSection_animatingDifferences_(snapshot, '0', False)
+    self.dataSource.applySnapshot(
+      snapshot,
+      animatingDifferences=False,
+    )
 
   @objc_method
   def generateLayout(self) -> ObjCInstance:
@@ -576,22 +292,15 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def initialSnapshot(self) -> ObjCInstance:
-    #snapshot = NSDiffableDataSourceSectionSnapshot.new()
+
     snapshot = NSDiffableDataSourceSnapshot.new()
+    section_main = at('main')
 
-    def addItems_toParent_(
-      menuItems: list[OutlineItem],
-      parent: OutlineItem | None,
-    ) -> None:
-      snapshot.appendItems_intoParentItem_(menuItems, parent)
-      for menuItem in menuItems:
-        if menuItem.subitems is not None:
-          addItems_toParent_(menuItem.subitems, menuItem)
-
-    #addItems_toParent_(self.menuItems, None)
-
-    #snapshot.appendSectionsWithIdentifiers_()
-    #snapshot.appendItemsWithIdentifiers_intoSectionWithIdentifier_(self.menuItems)
+    snapshot.appendSectionsWithIdentifiers_(at([section_main]))
+    snapshot.appendItemsWithIdentifiers(
+      self.menuItems,
+      intoSectionWithIdentifier=section_main,
+    )
 
     return snapshot
 

@@ -668,9 +668,10 @@ if __name__ == '__main__':
   - [dequeueConfiguredReusableCellWithRegistration:forIndexPath:item: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionview/dequeueconfiguredreusablecellwithregistration:forindexpath:item:?changes=_3&language=objc)
   - [applySnapshot:toSection:animatingDifferences: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference/applysnapshot%28_%3AtoSection:animatingDifferences:%29?language=objc)
 - [NSDiffableDataSourceSectionSnapshot(Reference) | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesectionsnapshotreference?language=objc)
-- [appendItems:intoParentItem: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesectionsnapshotreference/appenditems%28_%3Aintoparentitem:%29?language=objc)
+  - [appendItems:intoParentItem: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesectionsnapshotreference/appenditems%28_%3Aintoparentitem:%29?language=objc)
 
 
+- ([applySnapshot:animatingDifferences: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference/applysnapshot%28_%3Aanimatingdifferences:%29?language=objc))
 
 
 # 📝 2026/12/07
