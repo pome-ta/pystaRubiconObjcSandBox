@@ -30,3 +30,6 @@ from .UIButton import UIButtonType
 from .UITableView import UITableViewStyle
 from .UIListContentTextProperties import UIListContentTextAlignment
 from .UICollectionLayoutList import UICollectionLayoutListAppearance
+from .UICellAccessory import UICellAccessoryOutlineDisclosureStyle
+from .UIInterface import UIUserInterfaceSizeClass
+
