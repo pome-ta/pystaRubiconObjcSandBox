@@ -2,6 +2,7 @@ from .constants import _get_const
 
 
 class UIFontTextStyle:
+  # [UIFontDescriptor.rs - source](https://docs.rs/objc2-ui-kit/latest/src/objc2_ui_kit/generated/UIFontDescriptor.rs.html#78)
   body: str = _get_const('UIFontTextStyleBody')
   callout: str = _get_const('UIFontTextStyleCallout')
   caption1: str = _get_const('UIFontTextStyleCaption1')
