@@ -4,6 +4,8 @@
 
 ## 避難
 
+<summary>折りたたまれるタイトル</summary>
+
 ```python
 if __name__ == '__main__':
   try:  # bootstrap for boilerplate to configure local modules
@@ -632,7 +634,7 @@ if __name__ == '__main__':
 
 ```
 
-
+</details>
 
 # 📝 2026/12/07
 
