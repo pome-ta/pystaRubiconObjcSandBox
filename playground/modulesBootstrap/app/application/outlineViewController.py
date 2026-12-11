@@ -185,6 +185,7 @@ class OutlineViewController(UIViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
 
+    # todo: 先に実行: `configureCollectionView`, `configureDataSource` 定義より前
     self.configureMenuItems()
 
     # --- collectionView
