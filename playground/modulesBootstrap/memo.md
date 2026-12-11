@@ -4,9 +4,10 @@
 
 ## 避難
 
+
 <details>
 
-<summary>折りたたまれるタイトル</summary>
+<summary>`outlineViewController.py` の途中コード</summary>
 
 ```python
 if __name__ == '__main__':
