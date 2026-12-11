@@ -32,6 +32,14 @@
 ただし、`Block` メソッド定義先では、型アノテーションを明記する。
 
 
+## `.registerClass_forCellReuseIdentifier` みたいなやつ
+
+`UITableView` と違い`UICollectionView` では、使用しない。
+
+`UICollectionViewDiffableDataSource` 生成時処理で、自動登録されるとか。
+
+
+
 ## 避難
 
 

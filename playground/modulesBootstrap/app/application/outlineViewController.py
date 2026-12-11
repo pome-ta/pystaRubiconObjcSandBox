@@ -377,38 +377,25 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def configureDataSource(self) -> None:
-    '''
-    @Block
+    
+    #@Block
     def containerCellRegistrationHandler(
-      _cell: objc_id,
-      _indexPath: objc_id,
-      _menuItem: objc_id,
+      cell_ptr: objc_id,
+      indexPath_ptr: objc_id,
+      menuItem_ptr: objc_id,
     ) -> None:
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
+      cell = ObjCInstance(cell_ptr)
+      indexPath = ObjCInstance(indexPath_ptr)
+      menuItem = ObjCInstance(menuItem_ptr)
       #print(cell)
       # 開閉
       contentConfiguration = cell.defaultContentConfiguration()
+      # タイトルのみ
       contentConfiguration.text = menuItem.title
       cell.contentConfiguration = contentConfiguration
-    '''
+    
 
-    def containerCellRegistrationHandler(
-      cell: ObjCInstance,
-      indexPath: ObjCInstance,
-      menuItem: ObjCInstance,
-    ) -> None:
-      '''
-      cell = ObjCInstance(_cell)
-      indexPath = ObjCInstance(_indexPath)
-      menuItem = ObjCInstance(_menuItem)
-      '''
-      #print(cell)
-      # 開閉
-      contentConfiguration = cell.defaultContentConfiguration()
-      contentConfiguration.text = menuItem.title
-      cell.contentConfiguration = contentConfiguration
+
 
     containerCellRegistration = UICollectionViewCellRegistration.registrationWithCellClass(
       UICollectionViewListCell,
