@@ -16,6 +16,7 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 
 import ctypes
+import weakref
 from enum import Enum
 
 from pyrubicon.objc import (
@@ -23,15 +24,12 @@ from pyrubicon.objc import (
   ObjCInstance,
   objc_method,
   objc_property,
-  at,
-  Block,
   NSObject,
 )  # api
 from pyrubicon.objc import (
   send_super,
   objc_id,
 )  # runtime
-from pyrubicon.objc import NSInteger  # types  # use in Annotations
 
 from objc_frameworks.Foundation import NSStringFromClass
 from objc_frameworks.UIKit.UIView import UIViewAutoresizing
@@ -74,7 +72,12 @@ TintedToolbarViewController = 'TintedToolbarViewController'
 CustomToolbarViewController = 'CustomToolbarViewController'
 VisualEffectViewController = 'VisualEffectViewController'
 WebViewController = 'WebViewController'
+
 from rbedge import pdbr
+
+__all__: list[str] = [
+  'OutlineViewController',
+]
 
 UIViewController = ObjCClass('UIViewController')
 
@@ -92,9 +95,6 @@ UICollectionViewDiffableDataSource = ObjCClass(
   'UICollectionViewDiffableDataSource')
 NSDiffableDataSourceSectionSnapshot = ObjCClass(
   'NSDiffableDataSourceSectionSnapshot')
-
-#
-NSDiffableDataSourceSnapshot = ObjCClass('NSDiffableDataSourceSnapshot')
 
 # --- others
 UICellAccessoryDisclosureIndicator = ObjCClass(
@@ -121,7 +121,7 @@ class OutlineItem(NSObject):
   @objc_method
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
-    #print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
     pass
 
   @objc_method
@@ -217,9 +217,7 @@ class OutlineViewController(UIViewController):
     # --- Navigation
     self.navigationItem.title = NSStringFromClass(__class__)
 
-    # todo: 先に実行: `configureCollectionView`, `configureDataSource` 定義より前
-    self.configureMenuItems()
-
+    self.configureMenuItems()  # todo: 先に実行
     # --- collectionView
     self.configureCollectionView()
     self.configureDataSource()
@@ -553,114 +551,7 @@ class OutlineViewController(UIViewController):
     controlsOutlineItem = controls_outline_item()
     viewsOutlineItem = views_outline_item()
     pickersOutlineItem = pickers_outline_item()
-    '''
-    # UIButtonのグループ化対象を決定します
-    buttonItems = [
-      OutlineItem.alloc().initWithTitle(
-        localizedString('ButtonsTitle'),
-        imageName='rectangle',
-        storyboardName=ButtonViewController,
-        subitems=None,
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('MenuButtonsTitle'),
-        imageName='list.bullet.rectangle',
-        storyboardName=MenuButtonViewController,
-        subitems=None,
-      ),
-    ]
-    # iPadでは、UIButtonsに対してUIPointerInteractionが適用されます
-    # todo: 未実装
 
-    controlsSubItems = [
-      OutlineItem.alloc().initWithTitle(
-        localizedString('ButtonsTitle'),
-        imageName='rectangle.on.rectangle',
-        storyboardName=None,
-        subitems=buttonItems,
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('PageControlTitle'),
-        imageName='photo.on.rectangle',
-        storyboardName=None,
-        subitems=[
-          OutlineItem.alloc().initWithTitle(
-            localizedString('DefaultPageControlTitle'),
-            imageName=None,
-            storyboardName=DefaultPageControlViewController,
-            subitems=None,
-          ),
-          OutlineItem.alloc().initWithTitle(
-            localizedString('CustomPageControlTitle'),
-            imageName=None,
-            storyboardName=CustomPageControlViewController,
-            subitems=None,
-          ),
-        ],
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('SearchBarsTitle'),
-        imageName='magnifyingglass',
-        storyboardName=None,
-        subitems=[
-          OutlineItem.alloc().initWithTitle(
-            localizedString('DefaultSearchBarTitle'),
-            imageName=None,
-            storyboardName=DefaultSearchBarViewController,
-            subitems=None,
-          ),
-        ],
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('SegmentedControlsTitle'),
-        imageName='square.split.3x1',
-        storyboardName=SegmentedControlViewController,
-        subitems=None,
-      ),
-    ]
-    controlsOutlineItem = OutlineItem.alloc().initWithTitle(
-      localizedString('Controls'),
-      imageName='slider.horizontal.3',
-      storyboardName=None,
-      subitems=controlsSubItems,
-    )
-    viewsOutlineItem = OutlineItem.alloc().initWithTitle(
-      localizedString('Views'),
-      imageName='rectangle.stack.person.crop',
-      storyboardName=None,
-      subitems=[
-        OutlineItem.alloc().initWithTitle(
-          localizedString('ActivityIndicatorsTitle'),
-          imageName=None,
-          storyboardName=ActivityIndicatorViewController,
-          subitems=None,
-        )
-      ],
-    )
-    pickersOutlineItem = []
-
-    self.menuItems = [
-      controlsOutlineItem,
-      viewsOutlineItem,
-      #pickersOutlineItem,
-    ]
-    '''
-    '''
-    self.menuItems = [
-      OutlineItem.alloc().initWithTitle(
-        localizedString('Controls'),
-        imageName='slider.horizontal.3',
-        storyboardName=None,
-        subitems=None,
-      ),
-      OutlineItem.alloc().initWithTitle(
-        localizedString('DefaultPageControlTitle'),
-        imageName='slider.horizontal.3',
-        storyboardName=None,
-        subitems=None,
-      ),
-    ]
-    '''
     self.menuItems = [
       controlsOutlineItem,
       viewsOutlineItem,
@@ -682,6 +573,8 @@ class OutlineViewController(UIViewController):
 
   @objc_method
   def configureDataSource(self) -> None:
+    # todo: `__weak typeof(self) weakSelf = self;` 相当
+    weak_self = weakref.ref(self)
 
     # --- Block
     def containerCellRegistrationHandler(
@@ -734,7 +627,10 @@ class OutlineViewController(UIViewController):
       background = UIBackgroundConfiguration.clearConfiguration()
       cell.backgroundConfiguration = background
 
-      cell.accessories = [] if self.splitViewWantsToShowDetail() else [
+      if (strong_self := weak_self()) is None:
+        return
+
+      cell.accessories = [] if strong_self.splitViewWantsToShowDetail() else [
         UICellAccessoryDisclosureIndicator.new()
       ]
 
@@ -786,12 +682,6 @@ class OutlineViewController(UIViewController):
       toSection=Section.main,
       animatingDifferences=False,
     )
-    '''
-    self.dataSource.applySnapshot(
-      snapshot,
-      animatingDifferences=False,
-    )
-    '''
 
   @objc_method
   def generateLayout(self) -> ObjCInstance:
@@ -806,8 +696,6 @@ class OutlineViewController(UIViewController):
   def initialSnapshot(self) -> ObjCInstance:
     snapshot = NSDiffableDataSourceSectionSnapshot.new()
 
-    #snapshot = NSDiffableDataSourceSnapshot.new()
-
     def addItems_toParent_(
       menuItems: list[OutlineItem],
       parent: OutlineItem | None,
@@ -818,13 +706,7 @@ class OutlineViewController(UIViewController):
           addItems_toParent_(menuItem.subitems, menuItem)
 
     addItems_toParent_(self.menuItems, None)
-    '''
-    snapshot.appendSectionsWithIdentifiers_([Section.main])
-    snapshot.appendItemsWithIdentifiers(
-      self.menuItems,
-      intoSectionWithIdentifier=Section.main,
-    )
-    '''
+
     return snapshot
 
   # MARK: - UICollectionViewDelegate
@@ -861,3 +743,4 @@ if __name__ == '__main__':
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
+

@@ -59,6 +59,16 @@
 `UICollectionViewDiffableDataSource` 生成時処理で、自動登録されるとか。
 
 
+### 弱参照
+
+Swift をObjective-C へ読み替えた時に、`__weak typeof(self) weakSelf = self;` こんなのが出た。
+
+
+
+> Rubicon-objc では、Objective-C の `__weak` 構文は存在しないので、Python 側の `weakref` を使います。`ObjCInstance` は `weakref` 対応です(内部キャッシュが `WeakValueDictionary` なので)
+
+
+
 
 ## 避難
 
