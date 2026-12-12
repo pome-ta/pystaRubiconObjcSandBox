@@ -40,7 +40,7 @@ UIColor = ObjCClass('UIColor')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 
 
-class ButtonViewControllerTest(ButtonViewController):
+class MainViewControllerTest(ButtonViewController):
 
   @objc_method
   def dealloc(self) -> None:
@@ -165,9 +165,9 @@ def main() -> None:
 
   table_style = UITableViewStyle.grouped
 
-  main_vc = ButtonViewControllerTest.alloc().initWithStyle_(table_style)
+  main_vc = MainViewControllerTest.alloc().initWithStyle_(table_style)
   '''
-  _title = NSStringFromClass(ButtonViewControllerTest)
+  _title = NSStringFromClass(MainViewControllerTest)
   main_vc.navigationItem.title = _title
   '''
 
