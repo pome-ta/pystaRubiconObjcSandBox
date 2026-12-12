@@ -32,6 +32,7 @@ from pyrubicon.objc import (
 )  # runtime
 
 from objc_frameworks.Foundation import NSStringFromClass
+'''
 from objc_frameworks.UIKit.UIView import UIViewAutoresizing
 from objc_frameworks.UIKit.UICollectionLayoutList import UICollectionLayoutListAppearance
 from objc_frameworks.UIKit.UIFontDescriptor import UIFontTextStyle
@@ -39,6 +40,17 @@ from objc_frameworks.UIKit.UICellAccessory import UICellAccessoryOutlineDisclosu
 from objc_frameworks.UIKit.UIInterface import UIUserInterfaceSizeClass
 from objc_frameworks.UIKit.UISplitViewController import UISplitViewControllerBackgroundStyle
 from objc_frameworks.UIKit.UIDevice import UIUserInterfaceIdiom
+'''
+
+from objc_frameworks.UIKit import (
+  UIViewAutoresizing,  # .UIView
+  UICollectionLayoutListAppearance,  # .UICollectionLayoutList
+  UIFontTextStyle,  # .UIFontDescriptor
+  UICellAccessoryOutlineDisclosureStyle,  # .UICellAccessory
+  UIUserInterfaceSizeClass,  # .UIInterface
+  UISplitViewControllerBackgroundStyle,  # .UISplitViewController
+  UIUserInterfaceIdiom,  # .UIDevice
+)
 
 from rbedge.extension import add_extension
 
@@ -764,3 +776,4 @@ if __name__ == '__main__':
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
+
