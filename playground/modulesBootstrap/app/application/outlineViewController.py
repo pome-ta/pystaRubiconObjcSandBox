@@ -32,16 +32,6 @@ from pyrubicon.objc import (
 )  # runtime
 
 from objc_frameworks.Foundation import NSStringFromClass
-'''
-from objc_frameworks.UIKit.UIView import UIViewAutoresizing
-from objc_frameworks.UIKit.UICollectionLayoutList import UICollectionLayoutListAppearance
-from objc_frameworks.UIKit.UIFontDescriptor import UIFontTextStyle
-from objc_frameworks.UIKit.UICellAccessory import UICellAccessoryOutlineDisclosureStyle
-from objc_frameworks.UIKit.UIInterface import UIUserInterfaceSizeClass
-from objc_frameworks.UIKit.UISplitViewController import UISplitViewControllerBackgroundStyle
-from objc_frameworks.UIKit.UIDevice import UIUserInterfaceIdiom
-'''
-
 from objc_frameworks.UIKit import (
   UIViewAutoresizing,  # .UIView
   UICollectionLayoutListAppearance,  # .UICollectionLayoutList
@@ -322,7 +312,17 @@ class OutlineViewController(UIViewController):
     )
     print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
-  # todo: 取り回し要検討
+  # データソースを再読み込みすると、開示インジケーターが変更される必要があります(セル上の「プッシュ」と「表示」の切り替え)。
+  @objc_method
+  def showDetailTargetChangeObserved(self) -> None:
+    # xxx: 未検証
+    snapshot = self.dataSource.snapshot()
+    snapshot.reloadItemsWithIdentifiers_(self.menuItems)
+    self.dataSource.applySnapshot(
+      snapshot,
+      animatingDifferences=False,
+    )
+
   @objc_method
   def configureMenuItems(self) -> None:
 
@@ -346,12 +346,14 @@ class OutlineViewController(UIViewController):
       # iPadでは、UIButtonsに対してUIPointerInteractionが適用されます
       if self.navigationController.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiom.pad:
         # xxx: `buttonItems.append(contentsOf:` と、`ontrolsSubItems.append(` の違いはなんだ？
-        buttonItems.append(OutlineItem.alloc().initWithTitle(
-          localizedString('PointerInteractionButtonsTitle'),
-          imageName='rcursorarrow.rays',
-          storyboardName=PointerInteractionButtonViewController,
-          subitems=None,
-        ))
+        buttonItems.extend([
+          OutlineItem.alloc().initWithTitle(
+            localizedString('PointerInteractionButtonsTitle'),
+            imageName='rcursorarrow.rays',
+            storyboardName=PointerInteractionButtonViewController,
+            subitems=None,
+          ),
+        ])
 
       controlsSubItems = [
         OutlineItem.alloc().initWithTitle(
