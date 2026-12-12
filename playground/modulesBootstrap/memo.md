@@ -64,6 +64,7 @@
 Swift をObjective-C へ読み替えた時に、`__weak typeof(self) weakSelf = self;` こんなのが出た。
 
 
+[rubicon-objc : 弱い参照 | DeepWiki](https://deepwiki.com/search/9c5b999c-b04c-46ab-9ab4-a16f33f9d082)
 
 > Rubicon-objc では、Objective-C の `__weak` 構文は存在しないので、Python 側の `weakref` を使います。`ObjCInstance` は `weakref` 対応です(内部キャッシュが `WeakValueDictionary` なので)
 
