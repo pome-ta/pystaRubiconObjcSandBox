@@ -273,6 +273,77 @@ class OutlineViewController(UIViewController):
   # todo: 取り回し要検討
   @objc_method
   def configureMenuItems(self) -> None:
+
+    def controls_outline_item() -> OutlineItem:
+      # UIButtonのグループ化対象を決定します
+      buttonItems = [
+        OutlineItem.alloc().initWithTitle(
+          localizedString('ButtonsTitle'),
+          imageName='rectangle',
+          storyboardName=ButtonViewController,
+          subitems=None,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('MenuButtonsTitle'),
+          imageName='list.bullet.rectangle',
+          storyboardName=MenuButtonViewController,
+          subitems=None,
+        ),
+      ]
+
+      # iPadでは、UIButtonsに対してUIPointerInteractionが適用されます
+      #if navigationController!.traitCollection.userInterfaceIdiom == .pad
+
+      controlsSubItems = [
+        OutlineItem.alloc().initWithTitle(
+          localizedString('ButtonsTitle'),
+          imageName='rectangle.on.rectangle',
+          storyboardName=None,
+          subitems=buttonItems,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('PageControlTitle'),
+          imageName='photo.on.rectangle',
+          storyboardName=None,
+          subitems=[
+            OutlineItem.alloc().initWithTitle(
+              localizedString('DefaultPageControlTitle'),
+              imageName=None,
+              storyboardName=DefaultPageControlViewController,
+              subitems=None,
+            ),
+            OutlineItem.alloc().initWithTitle(
+              localizedString('CustomPageControlTitle'),
+              imageName=None,
+              storyboardName=CustomPageControlViewController,
+              subitems=None,
+            ),
+          ],
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('SearchBarsTitle'),
+          imageName='magnifyingglass',
+          storyboardName=None,
+          subitems=[
+
+            OutlineItem.alloc().initWithTitle(
+              localizedString('CustomPageControlTitle'),
+              imageName=None,
+              storyboardName=CustomPageControlViewController,
+              subitems=None,
+            ),
+
+          ],
+        )
+      ]
+
+      return OutlineItem.alloc().initWithTitle(
+        localizedString('Controls'),
+        imageName='slider.horizontal.3',
+        storyboardName=None,
+        subitems=controlsSubItems,
+      )
+
     # UIButtonのグループ化対象を決定します
     buttonItems = [
       OutlineItem.alloc().initWithTitle(
