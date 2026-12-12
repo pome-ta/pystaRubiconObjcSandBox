@@ -26,6 +26,22 @@
 - そもそもmodules のやつ
 - catalog のutil
 
+
+### `objc_frameworks/` の`IntEnum` と`IntFlag`
+
+
+極論、`IntEnum` 一辺倒でも問題はない、、、
+
+`IntFlag` だとビット演算した後でも型は残る（`IntEnum` は`int` 型に戻る）。
+`IntFlag` だと2の累乗を割り当てるのが基本。
+
+`1 << 0` の表記や、処理として明らかにビット演算の時には`IntFlag` にしてみる。くらいの感覚にするか。
+
+
+
+
+
+
 # 📝 2026/12/11
 
 ## Block 処理

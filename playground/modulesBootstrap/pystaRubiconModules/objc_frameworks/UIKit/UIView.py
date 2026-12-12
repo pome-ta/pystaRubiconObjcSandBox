@@ -1,4 +1,4 @@
-from enum import IntEnum
+from enum import IntEnum, IntFlag
 
 
 class UILayoutConstraintAxis(IntEnum):
@@ -6,7 +6,7 @@ class UILayoutConstraintAxis(IntEnum):
   vertical = 1
 
 
-class UIViewAutoresizing(IntEnum):
+class UIViewAutoresizing(IntFlag):
   #[doc(alias = "UIViewAutoresizingNone")]
   none = 0
   #[doc(alias = "UIViewAutoresizingFlexibleLeftMargin")]
