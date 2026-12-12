@@ -37,6 +37,8 @@ from objc_frameworks.UIKit.UICollectionLayoutList import UICollectionLayoutListA
 from objc_frameworks.UIKit.UIFontDescriptor import UIFontTextStyle
 from objc_frameworks.UIKit.UICellAccessory import UICellAccessoryOutlineDisclosureStyle
 from objc_frameworks.UIKit.UIInterface import UIUserInterfaceSizeClass
+from objc_frameworks.UIKit.UISplitViewController import UISplitViewControllerBackgroundStyle
+from objc_frameworks.UIKit.UIDevice import UIUserInterfaceIdiom
 
 from rbedge.extension import add_extension
 
@@ -111,7 +113,7 @@ class Section(Enum):
 
 
 class OutlineItem(NSObject):
-  
+
   # todo: `hash(into hasher: inout Hasher)` 実装しない
   title: ObjCInstance | str = objc_property()
   imageName: ObjCInstance | str | None = objc_property()
@@ -221,10 +223,25 @@ class OutlineViewController(UIViewController):
     # --- collectionView
     self.configureCollectionView()
     self.configureDataSource()
-    
-    
+
     # Mac用のメインビューコントローラーに半透明の背景を追加
-    pdbr.state(self.splitViewController)
+    if (splitViewController := self.splitViewController) is not None:
+      splitViewController.primaryBackgroundStyle = UISplitViewControllerBackgroundStyle.sidebar
+
+    try:
+      _bg_color = UIColor.clearColor()
+    except TypeError as e:
+      _bg_color = UIColor.clearColor
+    finally:
+      self.view.backgroundColor = _bg_color
+
+    # Listen for when the split view controller is expanded or collapsed for iPad multi-tasking,
+    # and on device rotate (iPhones that support regular size class).
+    #NotificationCenter.default.addObserver
+
+    if (navigationController := self.navigationController
+        ).traitCollection.userInterfaceIdiom == UIUserInterfaceIdiom.mac:
+      navigationController.navigationBar.isHidden = True
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -315,14 +332,14 @@ class OutlineViewController(UIViewController):
       ]
 
       # iPadでは、UIButtonsに対してUIPointerInteractionが適用されます
-      #if navigationController!.traitCollection.userInterfaceIdiom == .pad
-      # xxx: `buttonItems.append(contentsOf:` と、`ontrolsSubItems.append(` の違いはなんだ？
-      buttonItems.append(OutlineItem.alloc().initWithTitle(
-        localizedString('PointerInteractionButtonsTitle'),
-        imageName='rcursorarrow.rays',
-        storyboardName=PointerInteractionButtonViewController,
-        subitems=None,
-      ))
+      if self.navigationController.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiom.pad:
+        # xxx: `buttonItems.append(contentsOf:` と、`ontrolsSubItems.append(` の違いはなんだ？
+        buttonItems.append(OutlineItem.alloc().initWithTitle(
+          localizedString('PointerInteractionButtonsTitle'),
+          imageName='rcursorarrow.rays',
+          storyboardName=PointerInteractionButtonViewController,
+          subitems=None,
+        ))
 
       controlsSubItems = [
         OutlineItem.alloc().initWithTitle(
@@ -747,4 +764,3 @@ if __name__ == '__main__':
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
-

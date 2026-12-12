@@ -1,4 +1,3 @@
-
 # 📝 2026/12/12
 
 ## 引越し準備
@@ -17,13 +16,19 @@
 - item 処理とかまではやるか？
 - main 側の呼ぶやつを入れておきたい？
 
+## ドキュメント的な整理
 
+結構、前処理というか、準備することが多いかもな。。。
+アドカレとして考えると分配考えてもいいかもなぁ
+
+- `objc_frameworks` のコピペのかたまり。。。
+- bootstrap
+- そもそもmodules のやつ
+- catalog のutil
 
 # 📝 2026/12/11
 
-
 ## Block 処理
-
 
 ### 引数型アノテーション
 
@@ -32,25 +37,21 @@
     - 内部で`objc_id` に勝手に変換される
 - プリミティブな型
 
-
 `objc_id` は、ポインタとしてやってくる。
 引数宣言で、`{{obj}}_ptr: objc_id` としてあげて、メソッド内で`{{obj}} = ObjCInstance({{obj}}_ptr)` と、ラップして使用。
 
 ### 返り値型アノテーション
 
-
-- 無しなら :`None` 
+- 無しなら :`None`
 - `objc_id`
   - `return` : `{{obj}}.ptr.value`
     - オブジェクトポインタを返したい
     - `@objc_method` では、ラップを自動処理。Block では書く
 
-
 ### デコレーター`@Block`
 
 渡す先の引数として、`Block` を期待している場合はデコレーター不要。
 ただし、`Block` メソッド定義先では、型アノテーションを明記する。
-
 
 ## `.registerClass_forCellReuseIdentifier` みたいなやつ
 
@@ -58,27 +59,19 @@
 
 `UICollectionViewDiffableDataSource` 生成時処理で、自動登録されるとか。
 
-
 ### 弱参照
 
 Swift をObjective-C へ読み替えた時に、`__weak typeof(self) weakSelf = self;` こんなのが出た。
-
 
 [rubicon-objc : 弱い参照 | DeepWiki](https://deepwiki.com/search/9c5b999c-b04c-46ab-9ab4-a16f33f9d082)
 
 > Rubicon-objc では、Objective-C の `__weak` 構文は存在しないので、Python 側の `weakref` を使います。`ObjCInstance` は `weakref` 対応です(内部キャッシュが `WeakValueDictionary` なので)
 
-
-
-
 ## 避難
-
 
 <details>
 
 <summary>`outlineViewController.py` 簡略版</summary>
-
-
 
 ```python
 if __name__ == '__main__':
@@ -419,7 +412,6 @@ if __name__ == '__main__':
 
 </details>
 
-
 ## そろそろ、、、
 
 リポジトリ移動してやるかなぁ、、、
@@ -429,14 +421,9 @@ if __name__ == '__main__':
 
 まるっと内容変わるので、同日だけど切り分け
 
-
-
-
-
 ## `UICollectionView`、`UICollectionViewDiffableDataSource` の rubicon(objc) 実装
 
 [pystaUIKitCatalogChallenge/memo.md at fb76d557bf66505cc5ad5db2cb7e890fdf5fd06e · pome-ta/pystaUIKitCatalogChallenge · GitHub](https://github.com/pome-ta/pystaUIKitCatalogChallenge/blob/fb76d557bf66505cc5ad5db2cb7e890fdf5fd06e/memo.md?plain=1#L682)
-
 
 ### とりま、情報収集
 
@@ -444,8 +431,6 @@ if __name__ == '__main__':
 - [UICollectionViewDiffableDataSource | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference?language=objc)
 - [NSDiffableDataSourceSnapshot | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesnapshotreference?language=objc)
 - [UICollectionViewDelegate | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdelegate)
-
-
 
 - [UICollectionLayoutListConfiguration | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionlayoutlistconfiguration-c.class?language=objc)
 - [UICollectionViewCompositionalLayout | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewcompositionallayout?language=objc)
@@ -461,12 +446,9 @@ if __name__ == '__main__':
 - [NSDiffableDataSourceSectionSnapshot(Reference) | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesectionsnapshotreference?language=objc)
   - [appendItems:intoParentItem: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/nsdiffabledatasourcesectionsnapshotreference/appenditems%28_%3Aintoparentitem:%29?language=objc)
 
-
 - ([applySnapshot:animatingDifferences: | Apple Developer Documentation](https://developer.apple.com/jp/documentation/uikit/uicollectionviewdiffabledatasourcereference/applysnapshot%28_%3Aanimatingdifferences:%29?language=objc))
 
-
 # 📝 2026/12/07
-
 
 ## extension
 
@@ -503,9 +485,7 @@ def add_extension(extension_class: type) -> Callable[[T], T]:
 
 ```
 
-
 ## title 判断
-
 
 ```python
 print(self.navigationItem.objc_class._cache_property_mutator('title'))
@@ -515,26 +495,19 @@ super ではなく、インスタンス生成後の代入か？みたいな視�
 
 本気でやりたいなら、`navigationItemTitle` 属性みたいなのを生やして、明確に分岐させるとか、、、？
 
-
-
 ## `BaseTableViewController` の`centeredHeaderView`
 
 始めるとしますか、、、
-
 
 （free の）ChatGPT とGemini でそれぞれ違うこと言ってやがる、、、
 
 全然問題なく実装終えたわ。返り値の型を過去に勘違いして`objc_id` としてたから、モヤモヤしてたっぽいな。
 
-
-
 # 📝 2026/12/06
-
 
 ## class `CaseElement`
 
 `.configHandler` として、インスタンスメソッドを持たせようとしたけど、ダメっぽい。
-
 
 ```python
 class CaseElement(NSObject):
@@ -591,7 +564,6 @@ class CaseElement(NSObject):
       ),
     ]
 ```
-
 
 これが、できない。Block の案もあったけど、面倒かなぁと。
 
@@ -655,7 +627,6 @@ class CaseElement(NSObject):
 
 いまのところキモい所はないが、`CaseElement` の、`configHandlerName` の呼び方が次の山場か？
 
-
 ### ディレクトリ階層整理
 
 ```
@@ -684,7 +655,6 @@ class CaseElement(NSObject):
 
 ボタンが押された時の処理のおさらい
 
-
 ### `baseTableViewController.py` 側
 
 ```python
@@ -711,16 +681,13 @@ class CaseElement(NSObject):
       self.performSelector_withObject_(SEL(configHandlerName), view)
 ```
 
-
-
 ここについて、
 
-
 ```python
-# ハンドラが void（戻り値なし）の場合 — 設定系メソッドならたぶんこれ  
-send_message(self, SEL(configHandlerName), view, restype=None, argtypes=[objc_id])  
-  
-# ハンドラが id を返す場合  
+# ハンドラが void（戻り値なし）の場合 — 設定系メソッドならたぶんこれ
+send_message(self, SEL(configHandlerName), view, restype=None, argtypes=[objc_id])
+
+# ハンドラが id を返す場合
 send_message(self, SEL(configHandlerName), view, restype=objc_id, argtypes=[objc_id])
 ```
 
@@ -728,7 +695,6 @@ send_message(self, SEL(configHandlerName), view, restype=objc_id, argtypes=[objc
 
 `CaseElement` 内で、`SEL` を持たせるようにするか？
 メソッドとして、`.configHandler_` を持たせて`view` を読ませる？
-
 
 `CaseElement` で、そもそも持っている`view` を出して、変数として得てまた渡すのか？
 Gemini くんは、
@@ -744,8 +710,6 @@ if (target != nil && [self respondsToSelector:element.configSelector]) {
 ```
 
 と、セレクタを作るらしい。。。
-
-
 
 # 📝 2026/12/04
 
