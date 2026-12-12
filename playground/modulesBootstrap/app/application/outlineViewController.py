@@ -47,12 +47,33 @@ from py_utils.localizableStrings import localizedString
 # --- import controllers
 ButtonViewController = 'ButtonViewController'
 MenuButtonViewController = 'MenuButtonViewController'
+PointerInteractionButtonViewController = 'PointerInteractionButtonViewController'
 DefaultPageControlViewController = 'DefaultPageControlViewController'
 CustomPageControlViewController = 'CustomPageControlViewController'
 DefaultSearchBarViewController = 'DefaultSearchBarViewController'
+CustomSearchBarViewController = 'CustomSearchBarViewController'
 SegmentedControlViewController = 'SegmentedControlViewController'
+SliderViewController = 'SliderViewController'
+SwitchViewController = 'SwitchViewController'
+TextFieldViewController = 'TextFieldViewController'
+StepperViewController = 'StepperViewController'
+DatePickerController = 'DatePickerController'
+ColorPickerViewController = 'ColorPickerViewController'
+FontPickerViewController = 'FontPickerViewController'
+ImagePickerViewController = 'ImagePickerViewController'
+PickerViewController = 'PickerViewController'
 ActivityIndicatorViewController = 'ActivityIndicatorViewController'
-
+AlertControllerViewController = 'AlertControllerViewController'
+TextViewController = 'TextViewController'
+ImageViewController = 'ImageViewController'
+SymbolViewController = 'SymbolViewController'
+ProgressViewController = 'ProgressViewController'
+StackViewController = 'StackViewController'
+DefaultToolbarViewController = 'DefaultToolbarViewController'
+TintedToolbarViewController = 'TintedToolbarViewController'
+CustomToolbarViewController = 'CustomToolbarViewController'
+VisualEffectViewController = 'VisualEffectViewController'
+WebViewController = 'WebViewController'
 from rbedge import pdbr
 
 UIViewController = ObjCClass('UIViewController')
@@ -293,6 +314,13 @@ class OutlineViewController(UIViewController):
 
       # iPadでは、UIButtonsに対してUIPointerInteractionが適用されます
       #if navigationController!.traitCollection.userInterfaceIdiom == .pad
+      # xxx: `buttonItems.append(contentsOf:` と、`ontrolsSubItems.append(` の違いはなんだ？
+      buttonItems.append(OutlineItem.alloc().initWithTitle(
+        localizedString('PointerInteractionButtonsTitle'),
+        imageName='rcursorarrow.rays',
+        storyboardName=PointerInteractionButtonViewController,
+        subitems=None,
+      ))
 
       controlsSubItems = [
         OutlineItem.alloc().initWithTitle(
@@ -325,17 +353,55 @@ class OutlineViewController(UIViewController):
           imageName='magnifyingglass',
           storyboardName=None,
           subitems=[
-
             OutlineItem.alloc().initWithTitle(
-              localizedString('CustomPageControlTitle'),
+              localizedString('DefaultSearchBarTitle'),
               imageName=None,
-              storyboardName=CustomPageControlViewController,
+              storyboardName=DefaultSearchBarViewController,
               subitems=None,
             ),
-
+            OutlineItem.alloc().initWithTitle(
+              localizedString('CustomSearchBarTitle'),
+              imageName=None,
+              storyboardName=CustomSearchBarViewController,
+              subitems=None,
+            ),
           ],
-        )
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('SegmentedControlsTitle'),
+          imageName='square.split.3x1',
+          storyboardName=SegmentedControlViewController,
+          subitems=None,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('SlidersTitle'),
+          imageName=None,
+          storyboardName=SliderViewController,
+          subitems=None,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('SwitchesTitle'),
+          imageName=None,
+          storyboardName=SwitchViewController,
+          subitems=None,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('TextFieldsTitle'),
+          imageName=None,
+          storyboardName=TextFieldViewController,
+          subitems=None,
+        ),
       ]
+
+      # if traitCollection.userInterfaceIdiom != .mac {
+      # UIStepper class is not supported when running Mac Catalyst apps in the Mac idiom.
+      stepperItem = OutlineItem.alloc().initWithTitle(
+        localizedString('SteppersTitle'),
+        imageName=None,
+        storyboardName=StepperViewController,
+        subitems=None,
+      )
+      controlsSubItems.append(stepperItem)
 
       return OutlineItem.alloc().initWithTitle(
         localizedString('Controls'),
@@ -344,6 +410,150 @@ class OutlineViewController(UIViewController):
         subitems=controlsSubItems,
       )
 
+    def pickers_outline_item() -> OutlineItem:
+      pickerSubItems = [
+        OutlineItem.alloc().initWithTitle(
+          localizedString('DatePickerTitle'),
+          imageName=None,
+          storyboardName=DatePickerController,
+          subitems=None,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('ColorPickerTitle'),
+          imageName=None,
+          storyboardName=ColorPickerViewController,
+          subitems=None,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('FontPickerTitle'),
+          imageName=None,
+          storyboardName=FontPickerViewController,
+          subitems=None,
+        ),
+        OutlineItem.alloc().initWithTitle(
+          localizedString('ImagePickerTitle'),
+          imageName=None,
+          storyboardName=ImagePickerViewController,
+          subitems=None,
+        ),
+      ]
+
+      #if traitCollection.userInterfaceIdiom != .mac {
+      # UIPickerView class is not supported when running Mac Catalyst apps in the Mac idiom.
+      # To use a picker in macOS, use UIButton with changesSelectionAsPrimaryAction set to "true".
+      pickerViewItem = OutlineItem.alloc().initWithTitle(
+        localizedString('PickerViewTitle'),
+        imageName=None,
+        storyboardName=PickerViewController,
+        subitems=None,
+      )
+      pickerSubItems.append(pickerViewItem)
+      return OutlineItem.alloc().initWithTitle(
+        localizedString('Pickers'),
+        imageName='ist.bullet',
+        storyboardName=None,
+        subitems=pickerSubItems,
+      )
+
+    def views_outline_item() -> OutlineItem:
+      return OutlineItem.alloc().initWithTitle(
+        'Views',
+        imageName='rectangle.stack.person.crop',
+        storyboardName=None,
+        subitems=[
+          OutlineItem.alloc().initWithTitle(
+            localizedString('ActivityIndicatorsTitle'),
+            imageName=None,
+            storyboardName=ActivityIndicatorViewController,
+            subitems=None,
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('AlertControllersTitle'),
+            imageName=None,
+            storyboardName=AlertControllerViewController,
+            subitems=None,
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('TextViewTitle'),
+            imageName=None,
+            storyboardName=TextViewController,
+            subitems=None,
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('ImagesTitle'),
+            imageName='photo',
+            storyboardName=None,
+            subitems=[
+              OutlineItem.alloc().initWithTitle(
+                localizedString('ImageViewTitle'),
+                imageName=None,
+                storyboardName=ImageViewController,
+                subitems=None,
+              ),
+              OutlineItem.alloc().initWithTitle(
+                localizedString('SymbolsTitle'),
+                imageName=None,
+                storyboardName=SymbolViewController,
+                subitems=None,
+              ),
+            ],
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('ProgressViewsTitle'),
+            imageName=None,
+            storyboardName=ProgressViewController,
+            subitems=None,
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('StackViewsTitle'),
+            imageName=None,
+            storyboardName=StackViewController,
+            subitems=None,
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('ToolbarsTitle'),
+            imageName='hammer',
+            storyboardName=None,
+            subitems=[
+              OutlineItem.alloc().initWithTitle(
+                localizedString('DefaultToolBarTitle'),
+                imageName=None,
+                storyboardName=DefaultToolbarViewController,
+                subitems=None,
+              ),
+              OutlineItem.alloc().initWithTitle(
+                localizedString('TintedToolbarTitle'),
+                imageName=None,
+                storyboardName=TintedToolbarViewController,
+                subitems=None,
+              ),
+              OutlineItem.alloc().initWithTitle(
+                localizedString('CustomToolbarBarTitle'),
+                imageName=None,
+                storyboardName=CustomToolbarViewController,
+                subitems=None,
+              ),
+            ],
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('VisualEffectTitle'),
+            imageName=None,
+            storyboardName=VisualEffectViewController,
+            subitems=None,
+          ),
+          OutlineItem.alloc().initWithTitle(
+            localizedString('WebViewTitle'),
+            imageName=None,
+            storyboardName=WebViewController,
+            subitems=None,
+          ),
+        ],
+      )
+
+    controlsOutlineItem = controls_outline_item()
+    viewsOutlineItem = views_outline_item()
+    pickersOutlineItem = pickers_outline_item()
+    '''
     # UIButtonのグループ化対象を決定します
     buttonItems = [
       OutlineItem.alloc().initWithTitle(
@@ -435,6 +645,7 @@ class OutlineViewController(UIViewController):
       #pickersOutlineItem,
     ]
     '''
+    '''
     self.menuItems = [
       OutlineItem.alloc().initWithTitle(
         localizedString('Controls'),
@@ -450,6 +661,11 @@ class OutlineViewController(UIViewController):
       ),
     ]
     '''
+    self.menuItems = [
+      controlsOutlineItem,
+      viewsOutlineItem,
+      pickersOutlineItem,
+    ]
 
   # MARK: - UICollectionViewDiffableDataSource
   @objc_method
@@ -645,4 +861,3 @@ if __name__ == '__main__':
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
-
