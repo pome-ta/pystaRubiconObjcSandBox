@@ -80,6 +80,9 @@ __all__: list[str] = [
 ]
 
 UIViewController = ObjCClass('UIViewController')
+UIColor = ObjCClass('UIColor')
+UIFont = ObjCClass('UIFont')
+UIImage = ObjCClass('UIImage')
 
 UICollectionView = ObjCClass('UICollectionView')
 # --- configureCollectionView
@@ -93,18 +96,14 @@ UICollectionViewCellRegistration = ObjCClass(
 UICollectionViewListCell = ObjCClass('UICollectionViewListCell')
 UICollectionViewDiffableDataSource = ObjCClass(
   'UICollectionViewDiffableDataSource')
-NSDiffableDataSourceSectionSnapshot = ObjCClass(
-  'NSDiffableDataSourceSectionSnapshot')
-
-# --- others
 UICellAccessoryDisclosureIndicator = ObjCClass(
   'UICellAccessoryDisclosureIndicator')
 UICellAccessoryOutlineDisclosure = ObjCClass(
   'UICellAccessoryOutlineDisclosure')
 UIBackgroundConfiguration = ObjCClass('UIBackgroundConfiguration')
-UIColor = ObjCClass('UIColor')
-UIFont = ObjCClass('UIFont')
-UIImage = ObjCClass('UIImage')
+# --- initialSnapshot
+NSDiffableDataSourceSectionSnapshot = ObjCClass(
+  'NSDiffableDataSourceSectionSnapshot')
 
 
 class Section(Enum):
@@ -112,7 +111,8 @@ class Section(Enum):
 
 
 class OutlineItem(NSObject):
-
+  
+  # todo: `hash(into hasher: inout Hasher)` 実装しない
   title: ObjCInstance | str = objc_property()
   imageName: ObjCInstance | str | None = objc_property()
   storyboardName: ObjCInstance | str | None = objc_property()
@@ -121,7 +121,7 @@ class OutlineItem(NSObject):
   @objc_method
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
-    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    #print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
     pass
 
   @objc_method
@@ -221,6 +221,10 @@ class OutlineViewController(UIViewController):
     # --- collectionView
     self.configureCollectionView()
     self.configureDataSource()
+    
+    
+    # Mac用のメインビューコントローラーに半透明の背景を追加
+    pdbr.state(self.splitViewController)
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
