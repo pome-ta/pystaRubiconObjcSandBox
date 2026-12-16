@@ -92,7 +92,7 @@ Swift をObjective-C へ読み替えた時に、`__weak typeof(self) weakSelf = 
 ```python
 if __name__ == '__main__':
   try:  # bootstrap for boilerplate to configure local modules
-    import bootstrap
+    import bootstrap  # noqa: F401
 
   except ModuleNotFoundError as e:
     if (_TARGET_NAME := e.name) != 'bootstrap':
@@ -1105,7 +1105,7 @@ _setup()
 # `bootstrap.py` ファイルを`bootstrap` としてimport したい場合
 if __name__ == '__main__':
   try:  # bootstrap for boilerplate to configure local modules
-    import bootstrap
+    import bootstrap  # noqa: F401
 
   except ModuleNotFoundError as e:
     if (_TARGET_NAME := e.name) != 'bootstrap':
