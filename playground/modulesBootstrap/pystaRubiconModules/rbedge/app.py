@@ -34,7 +34,7 @@ class App(NSObject):
   @objc_method
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
-    #print(f'- {NSStringFromClass(__class__)}: dealloc')
+    print(f'- {NSStringFromClass(__class__)}: dealloc')
     pass
 
   @objc_method
