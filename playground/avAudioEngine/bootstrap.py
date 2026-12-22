@@ -4,6 +4,7 @@ import sys as _sys
 
 __all__: list[str] = []
 
+# todo: `../pystaRubiconModules` など階層指定可能
 _SRC_DIR_NAME = 'app'  # todo: 要書き換え（project 構成に依る）
 _MODULES_DIR_NAME = 'pystaRubiconModules'
 
@@ -17,8 +18,8 @@ ROOT_DIR = _Path(__file__).resolve().parent
 
 def _setup(root_dir: _Path = ROOT_DIR) -> None:
   _target_paths = []
-  for dir_name in SEARCH_DIRS:
-    if not (dir_path := root_dir / dir_name).is_dir():
+  for rel_path in SEARCH_DIRS:
+    if not (dir_path := (root_dir / rel_path).resolve()).is_dir():
       raise FileNotFoundError(f'Directory not found: {dir_path}')
     _target_paths.append(str(dir_path))
 
@@ -36,3 +37,4 @@ def _setup(root_dir: _Path = ROOT_DIR) -> None:
 
 
 _setup()
+

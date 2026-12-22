@@ -18,6 +18,7 @@ if __name__ == '__main__':
 import ctypes
 
 from pyrubicon.objc import (
+  NSObject,
   ObjCClass,
   ObjCInstance,
   objc_method,
@@ -33,174 +34,86 @@ __all__: list[str] = [
   'main',
 ]
 
+# --- core Audio
+AVAudioEngine = ObjCClass('AVAudioEngine')
+
+AVAudioFormat = ObjCClass('AVAudioFormat')
+AVAudioSourceNode = ObjCClass('AVAudioSourceNode')
+
+#AVAudioMixerNode = ObjCClass('AVAudioMixerNode')  # use in Annotations
+#AVAudioOutputNode = ObjCClass('AVAudioOutputNode')  # use in Annotations
+
+# --- ViewController
 UIViewController = ObjCClass('UIViewController')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
 
 
-class MainViewController(UIViewController):
+class Synthesizer(NSObject):
+
+  audioEngine: AVAudioEngine | ObjCInstance = objc_property()
+  sampleRate: float = objc_property(float)
+  time: float = objc_property(float)
+  deltaTime: float = objc_property(float)
+
+  mainMixer: ObjCInstance = objc_property()
+  outputNode: ObjCInstance = objc_property()
+  format = objc_property()
+  audioSource = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
     # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
-    print(f'\t- {NSStringFromClass(__class__)}: dealloc')
+    print(f'\t\t\t- {NSStringFromClass(__class__)}: dealloc')
     pass
 
   @objc_method
-  def initWithNibName_bundle_(
-    self,
-    nibNameOrNil,
-    nibBundleOrNil,
-  ) -> ObjCInstance:
+  def init(self) -> ObjCInstance:
+    self = ObjCInstance(send_super(
+      __class__,
+      self,
+      'init',
+      restype=objc_id,
+    ))
 
-    super_args = [
-      nibNameOrNil,
-      nibBundleOrNil,
-    ]
-    super_argtypes = [
-      objc_id,
-      objc_id,
-    ]
-
-    self = ObjCInstance(
-      send_super(
-        __class__,
-        self,
-        'initWithNibName:bundle:',
-        *super_args,
-        restype=objc_id,
-        argtypes=super_argtypes,
-      ))
-    #print(f'\t{NSStringFromClass(__class__)}: initWithNibName_bundle_')
+    print(f'\t\t{NSStringFromClass(__class__)}: init')
     if self is None:
-      return None
+      return
+
+    self.audioEngine = AVAudioEngine.new()
+    self.sampleRate = 44100.0
+    self.time = 0.0
+    self.deltaTime = 0.0
 
     return self
 
   @objc_method
-  def loadView(self) -> None:
-    send_super(
-      __class__,
-      self,
-      'loadView',
-      restype=None,
-    )
-    #print(f'{NSStringFromClass(__class__)}: loadView')
+  def prepare(self) -> None:
+
+    def initAudioEngene() -> None:
+      self.mainMixer = self.audioEngine.mainMixerNode
+      self.outputNode = self.audioEngine.outputNode
+      self.format = self.outputNode.inputFormatForBus_(0)
+
+      self.sampleRate = float(self.format.sampleRate)
+      self.deltaTime = 1 / float(self.sampleRate)
+
+    initAudioEngene()
+    #pdbr.state(self.format)
 
   @objc_method
-  def viewDidLoad(self) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewDidLoad',
-      restype=None,
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
-    # --- Navigation
-    self.navigationItem.title = NSStringFromClass(__class__)
-    # --- View
-    try:
-      systemDarkGreen = UIColor.systemDarkGreenColor()
-    except TypeError as e:
-      systemDarkGreen = UIColor.systemDarkGreenColor
-
-    self.view.backgroundColor = systemDarkGreen
+  def start(self) -> None:
+    pass
 
   @objc_method
-  def viewWillAppear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewWillAppear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
-
-  @objc_method
-  def viewDidAppear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewDidAppear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
-
-  @objc_method
-  def viewWillDisappear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewWillDisappear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    # print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
-
-  @objc_method
-  def viewDidDisappear_(self, animated: bool) -> None:
-    send_super(
-      __class__,
-      self,
-      'viewDidDisappear:',
-      animated,
-      restype=None,
-      argtypes=[
-        ctypes.c_bool,
-      ],
-    )
-    #print(f'\t{NSStringFromClass(__class__)}: viewDidDisappear_')
-
-  @objc_method
-  def didReceiveMemoryWarning(self) -> None:
-    send_super(
-      __class__,
-      self,
-      'didReceiveMemoryWarning',
-      restype=None,
-    )
-    print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
-
-  # --- layout
-  @objc_method
-  def addSubviewWithLayout_(self, subView) -> None:
-    self.contentView.addSubview_(subView)
-    subView.translatesAutoresizingMaskIntoConstraints = False
-
-    centerXAnchor = subView.centerXAnchor.constraintEqualToAnchor_(
-      self.contentView.centerXAnchor)
-
-    centerYAnchor = subView.centerYAnchor.constraintEqualToAnchor_(
-      self.contentView.centerYAnchor)
-
-    NSLayoutConstraint.activateConstraints_([
-      centerXAnchor,
-      centerYAnchor,
-    ])
+  def stop(self) -> None:
+    pass
 
 
 def main() -> None:
 
-  from rbedge.app import App
-  from objc_frameworks.UIKit import UIModalPresentationStyle
-
-  main_vc = MainViewController.new()
-
-  presentation_style = UIModalPresentationStyle.pageSheet
-
-  app = App.alloc().initWithViewController_(main_vc)
-  app.presentWithStyle_(presentation_style)
+  synthesizer = Synthesizer.new()
+  synthesizer.prepare()
 
 
 if __name__ == '__main__':
