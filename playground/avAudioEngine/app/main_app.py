@@ -16,8 +16,10 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 
 import ctypes
+import weakref
 
 from pyrubicon.objc import (
+  Block,
   NSObject,
   ObjCClass,
   ObjCInstance,
@@ -55,11 +57,10 @@ class Synthesizer(NSObject):
   sampleRate: float = objc_property(float)
   time: float = objc_property(float)
   deltaTime: float = objc_property(float)
-
   mainMixer: ObjCInstance = objc_property()
   outputNode: ObjCInstance = objc_property()
   format = objc_property()
-  audioSource = objc_property()
+  _sourceNode: AVAudioSourceNode | ObjCInstance = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -88,6 +89,10 @@ class Synthesizer(NSObject):
     return self
 
   @objc_method
+  def sourceNode(self):
+    pass
+
+  @objc_method
   def prepare(self) -> None:
 
     def initAudioEngene() -> None:
@@ -99,11 +104,50 @@ class Synthesizer(NSObject):
       self.deltaTime = 1 / float(self.sampleRate)
 
     initAudioEngene()
-    #pdbr.state(self.format)
 
   @objc_method
   def start(self) -> None:
-    pass
+    weak_self = weakref.ref(self)
+
+    inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
+      self.format.commonFormat,
+      sampleRate=self.sampleRate,
+      channels=1,
+      interleaved=self.format.isInterleaved(),
+    )
+
+    #@Block
+    def renderBlock(
+      isSilence: objc_id,
+      timestamp: objc_id,
+      frameCount: objc_id,
+      outputData: objc_id,
+    ) -> objc_id:
+      if (strong_self := weak_self()) is None:
+        return
+      print('test')
+      return 0
+
+    sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
+
+    self.audioEngine.attachNode_(sourceNode)
+    self.audioEngine.connect_to_format_(
+      sourceNode,
+      self.mainMixer,
+      inputFormat,
+    )
+    self.audioEngine.connect_to_format_(
+      self.mainMixer,
+      self.outputNode,
+      None,
+    )
+    self.mainMixer.outputVolume = 0.5
+
+    try:
+      self.audioEngine.startAndReturnError_(None)
+
+    except Exception as e:
+      print(f'{e}: エラー')
 
   @objc_method
   def stop(self) -> None:
@@ -114,6 +158,7 @@ def main() -> None:
 
   synthesizer = Synthesizer.new()
   synthesizer.prepare()
+  synthesizer.start()
 
 
 if __name__ == '__main__':
