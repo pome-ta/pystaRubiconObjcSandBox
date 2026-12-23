@@ -38,7 +38,6 @@ __all__: list[str] = [
 
 # --- core Audio
 AVAudioEngine = ObjCClass('AVAudioEngine')
-
 AVAudioFormat = ObjCClass('AVAudioFormat')
 AVAudioSourceNode = ObjCClass('AVAudioSourceNode')
 
