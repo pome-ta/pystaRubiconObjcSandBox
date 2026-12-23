@@ -155,9 +155,9 @@ class Synthesizer(NSObject):
 
 def main() -> None:
 
-  synthesizer = Synthesizer.new()
-  synthesizer.prepare()
-  synthesizer.start()
+  synth = Synthesizer.new()
+  synth.prepare()
+  synth.start()
 
 
 if __name__ == '__main__':
