@@ -106,7 +106,10 @@ class Synthesizer(NSObject):
 
   @objc_method
   def start(self) -> None:
+    
     weak_self = weakref.ref(self)
+    print(f'\t\t{NSStringFromClass(__class__)}: start')
+
 
     inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
       self.format.commonFormat,
@@ -122,9 +125,10 @@ class Synthesizer(NSObject):
       frameCount: objc_id,
       outputData: objc_id,
     ) -> objc_id:
+      print(f'test: {weak_self()} : {self}')
       if (strong_self := weak_self()) is None:
         return
-      print('test')
+
       return 0
 
     sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
@@ -142,6 +146,8 @@ class Synthesizer(NSObject):
     )
     self.mainMixer.outputVolume = 0.5
 
+    self.audioEngine.prepare()
+
     try:
       self.audioEngine.startAndReturnError_(None)
 
@@ -150,14 +156,195 @@ class Synthesizer(NSObject):
 
   @objc_method
   def stop(self) -> None:
+    print(f'\t\t{NSStringFromClass(__class__)}: stop')
+    self.audioEngine.stop()
+
+  @objc_method
+  def dispose(self) -> None:
+    print(f'\t\t{NSStringFromClass(__class__)}: dispose')
+    self.stop()
+
+
+class MainViewController(UIViewController):
+
+  synth: Synthesizer | ObjCInstance = objc_property()
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t- {NSStringFromClass(__class__)}: dealloc')
     pass
+
+  @objc_method
+  def initWithNibName_bundle_(
+    self,
+    nibNameOrNil,
+    nibBundleOrNil,
+  ) -> ObjCInstance:
+
+    super_args = [
+      nibNameOrNil,
+      nibBundleOrNil,
+    ]
+    super_argtypes = [
+      objc_id,
+      objc_id,
+    ]
+
+    self = ObjCInstance(
+      send_super(
+        __class__,
+        self,
+        'initWithNibName:bundle:',
+        *super_args,
+        restype=objc_id,
+        argtypes=super_argtypes,
+      ))
+    #print(f'\t{NSStringFromClass(__class__)}: initWithNibName_bundle_')
+    if self is None:
+      return None
+
+    return self
+
+  @objc_method
+  def loadView(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'loadView',
+      restype=None,
+    )
+    #print(f'{NSStringFromClass(__class__)}: loadView')
+
+  @objc_method
+  def viewDidLoad(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewDidLoad',
+      restype=None,
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewDidLoad')
+    # --- Navigation
+    self.navigationItem.title = NSStringFromClass(__class__)
+    # --- View
+    try:
+      systemDarkGreen = UIColor.systemDarkGreenColor()
+    except TypeError as e:
+      systemDarkGreen = UIColor.systemDarkGreenColor
+
+    #self.view.backgroundColor = systemDarkGreen
+
+    self.synth = Synthesizer.new()
+    self.synth.prepare()
+    
+
+  @objc_method
+  def viewWillAppear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewWillAppear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
+    self.synth.start()
+    
+
+  @objc_method
+  def viewDidAppear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewDidAppear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
+    self.synth.stop()
+
+  @objc_method
+  def viewWillDisappear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewWillDisappear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    # print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
+
+  @objc_method
+  def viewDidDisappear_(self, animated: bool) -> None:
+    send_super(
+      __class__,
+      self,
+      'viewDidDisappear:',
+      animated,
+      restype=None,
+      argtypes=[
+        ctypes.c_bool,
+      ],
+    )
+    #print(f'\t{NSStringFromClass(__class__)}: viewDidDisappear_')
+    self.synth.dispose()
+
+  @objc_method
+  def didReceiveMemoryWarning(self) -> None:
+    send_super(
+      __class__,
+      self,
+      'didReceiveMemoryWarning',
+      restype=None,
+    )
+    print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
+
+  # --- private
+  # --- layout
+  @objc_method
+  def setupSubviewsLayout(self) -> None:
+    # ↓ 仮置き
+    self.contentView.addSubview_(subView)
+    subView.translatesAutoresizingMaskIntoConstraints = False
+
+    centerXAnchor = subView.centerXAnchor.constraintEqualToAnchor_(
+      self.contentView.centerXAnchor)
+
+    centerYAnchor = subView.centerYAnchor.constraintEqualToAnchor_(
+      self.contentView.centerYAnchor)
+
+    NSLayoutConstraint.activateConstraints_([
+      centerXAnchor,
+      centerYAnchor,
+    ])
 
 
 def main() -> None:
 
+  from rbedge.app import App
+  from objc_frameworks.UIKit import UIModalPresentationStyle
+
+  main_vc = MainViewController.new()
+
+  presentation_style = UIModalPresentationStyle.pageSheet
+
+  app = App.alloc().initWithViewController_(main_vc)
+  app.presentWithStyle_(presentation_style)
+  '''
   synth = Synthesizer.new()
   synth.prepare()
   synth.start()
+  '''
 
 
 if __name__ == '__main__':
