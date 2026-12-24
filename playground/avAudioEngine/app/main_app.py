@@ -85,7 +85,7 @@ class Synthesizer(NSObject):
   mainMixer: ObjCInstance = objc_property()
   outputNode: ObjCInstance = objc_property()
   format = objc_property()
-  sourceNode: AVAudioSourceNode = objc_property()
+  #sourceNode: AVAudioSourceNode = objc_property(weak=True)
 
   @objc_method
   def dealloc(self) -> None:
@@ -110,6 +110,7 @@ class Synthesizer(NSObject):
     self.sampleRate = 44100.0
     self.time = 0.0
     self.deltaTime = 0.0
+    #self.sourceNode = None
 
     return self
 
@@ -119,14 +120,16 @@ class Synthesizer(NSObject):
     isSilence: ctypes.c_bool,
     timestamp: ctypes.c_void_p,
     frameCount: ctypes.c_uint32,
-    outputData: AudioBufferList,
+    outputData: ctypes.c_void_p,
   ) -> ctypes.c_int32:
+    print('sourceNodeRenderBlock')
+    '''
     abl = outputData.contents
     for frame in range(frameCount):
 
-      sampleVal = sin(440.0 * 2.0 * pi * self.time)
-      #sampleVal = 0.5
-      self.time += self.deltaTime
+      #sampleVal = sin(440.0 * 2.0 * pi * self.time)
+      sampleVal = 0.5
+      #self.time += self.deltaTime
 
       for idx in range(abl.mNumberBuffers):
         buf_addr = (ctypes.addressof(abl.mBuffers) +
@@ -134,6 +137,7 @@ class Synthesizer(NSObject):
         audio_buf = AudioBuffer.from_address(buf_addr)
         buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
         buf[frame] = sampleVal
+    '''
 
     return kAudio_NoError
 
@@ -164,22 +168,37 @@ class Synthesizer(NSObject):
 
     #@Block
     def renderBlock(
-        isSilence: ctypes.c_bool,
-        timestamp: ctypes.c_void_p,
-        frameCount: ctypes.c_uint32,
-        outputData: ctypes.POINTER(AudioBufferList),
+      isSilence: ctypes.c_bool,
+      timestamp: ctypes.c_void_p,
+      frameCount: ctypes.c_uint32,
+      outputData: ctypes.c_void_p,
     ) -> ctypes.c_int32:
 
+      print('t')
+      #print(weak_self().time)
+      '''
+      return self.sourceNodeRenderBlock(
+        isSilence,
+        timestamp,
+        frameCount,
+        outputData,
+      )
+      '''
+      return kAudio_NoError
+      '''
       if (strong_self := weak_self()) is None:
+        # xxx: ずっと`None` なんでダメ
         print('t')
         return kAudio_NoError
       else:
         print('f')
         return kAudio_NoError
+      '''
 
-    self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
+    '''
+    sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
       Block(
-        renderBlock,
+        self.sourceNodeRenderBlock,
         ctypes.c_int32,
         *[
           ctypes.c_bool,
@@ -188,17 +207,61 @@ class Synthesizer(NSObject):
           ctypes.POINTER(AudioBufferList),
         ],
       ))
-    #print(self.sourceNode)
+    '''
+    '''
+    self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
+      Block(
+        self.sourceNodeRenderBlock,
+        ctypes.c_int32,
+        *[
+          ctypes.c_bool,
+          ctypes.c_void_p,
+          ctypes.c_uint32,
+          ctypes.c_void_p,
+        ],
+      ))
+    '''
 
-    self.audioEngine.attachNode_(self.sourceNode)
-    self.audioEngine.connect_to_format_(
-      self.sourceNode,
+    sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
+      Block(
+        lambda isSilence, timestamp, frameCount, outputData: strong_self.
+        sourceNodeRenderBlock(
+          isSilence,
+          timestamp,
+          frameCount,
+          outputData,
+        ) if (strong_self := weak_self()
+              ) is None else strong_self.sourceNodeRenderBlock(
+                isSilence,
+                timestamp,
+                frameCount,
+                outputData,
+              ),
+        ctypes.c_int32,
+        *[
+          ctypes.c_bool,
+          ctypes.c_void_p,
+          ctypes.c_uint32,
+          ctypes.c_void_p,
+        ],
+      ))
+
+    #print(self.sourceNode)
+    #sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(Block(self.sourceNodeRenderBlock))
+    #sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
+    #sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
+
+    self.audioEngine.attachNode_(sourceNode)
+    self.audioEngine.connect_to_format_error_(
+      sourceNode,
       self.mainMixer,
       inputFormat,
+      None,
     )
-    self.audioEngine.connect_to_format_(
+    self.audioEngine.connect_to_format_error_(
       self.mainMixer,
       self.outputNode,
+      None,
       None,
     )
     self.mainMixer.outputVolume = 0.5
@@ -207,7 +270,6 @@ class Synthesizer(NSObject):
 
     try:
       self.audioEngine.startAndReturnError_(None)
-
     except Exception as e:
       print(f'{e}: エラー')
 
@@ -216,7 +278,8 @@ class Synthesizer(NSObject):
     print(f'\t\t{NSStringFromClass(__class__)}: stop')
     #pdbr.state(self.audioEngine)
     self.audioEngine.stop()
-    self.audioEngine.detachNode_(self.sourceNode)
+    #self.audioEngine.detachNode_(self.sourceNode)
+    #self.sourceNode = None
 
   @objc_method
   def dispose(self) -> None:
@@ -341,6 +404,7 @@ class MainViewController(UIViewController):
       ],
     )
     # print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
+    self.synth.dispose()
 
   @objc_method
   def viewDidDisappear_(self, animated: bool) -> None:
@@ -355,7 +419,7 @@ class MainViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidDisappear_')
-    self.synth.dispose()
+    #self.synth.dispose()
 
   @objc_method
   def didReceiveMemoryWarning(self) -> None:
