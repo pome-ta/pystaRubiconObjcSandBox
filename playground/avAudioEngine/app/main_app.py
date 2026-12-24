@@ -16,6 +16,7 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 
 import ctypes
+import weakref
 from math import sin, pi
 
 from pyrubicon.objc import (
@@ -84,7 +85,7 @@ class Synthesizer(NSObject):
   mainMixer: ObjCInstance = objc_property()
   outputNode: ObjCInstance = objc_property()
   format = objc_property()
-  _sourceNode: AVAudioSourceNode | ObjCInstance = objc_property()
+  sourceNode: AVAudioSourceNode = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -113,8 +114,28 @@ class Synthesizer(NSObject):
     return self
 
   @objc_method
-  def sourceNode(self):
-    pass
+  def sourceNodeRenderBlock(
+    self,
+    isSilence: ctypes.c_bool,
+    timestamp: ctypes.c_void_p,
+    frameCount: ctypes.c_uint32,
+    outputData: AudioBufferList,
+  ) -> ctypes.c_int32:
+    abl = outputData.contents
+    for frame in range(frameCount):
+
+      sampleVal = sin(440.0 * 2.0 * pi * self.time)
+      #sampleVal = 0.5
+      self.time += self.deltaTime
+
+      for idx in range(abl.mNumberBuffers):
+        buf_addr = (ctypes.addressof(abl.mBuffers) +
+                    idx * ctypes.sizeof(AudioBuffer))
+        audio_buf = AudioBuffer.from_address(buf_addr)
+        buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
+        buf[frame] = sampleVal
+
+    return kAudio_NoError
 
   @objc_method
   def prepare(self) -> None:
@@ -132,6 +153,7 @@ class Synthesizer(NSObject):
   @objc_method
   def start(self) -> None:
     print(f'\t\t{NSStringFromClass(__class__)}: start')
+    weak_self = weakref.ref(self)
 
     inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
       self.format.commonFormat,
@@ -147,37 +169,30 @@ class Synthesizer(NSObject):
         frameCount: ctypes.c_uint32,
         outputData: ctypes.POINTER(AudioBufferList),
     ) -> ctypes.c_int32:
-      abl = outputData.contents
-      for frame in range(frameCount):
-        
-        sampleVal = sin(440.0 * 2.0 * pi * self.time)
-        self.time += self.deltaTime
-        
-        for idx in range(abl.mNumberBuffers):
-          buf_addr = (ctypes.addressof(abl.mBuffers) +
-                      idx * ctypes.sizeof(AudioBuffer))
-          audio_buf = AudioBuffer.from_address(buf_addr)
-          buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
-          buf[frame] = sampleVal
-          #print(sampleVal)
-        
-        '''
-        for bufferr in range(abl.mNumberBuffers):
-          _mData = abl.mBuffers[bufferr].mData
-          _pointer = ctypes.POINTER(ctypes.c_float * frameCount)
-          buffer = ctypes.cast(_mData, _pointer).contents
-          buffer[frame] = sampleVal
-        '''
-        
-        
 
-      return kAudio_NoError
+      if (strong_self := weak_self()) is None:
+        print('t')
+        return kAudio_NoError
+      else:
+        print('f')
+        return kAudio_NoError
 
-    sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
+    self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
+      Block(
+        renderBlock,
+        ctypes.c_int32,
+        *[
+          ctypes.c_bool,
+          ctypes.c_void_p,
+          ctypes.c_uint32,
+          ctypes.POINTER(AudioBufferList),
+        ],
+      ))
+    #print(self.sourceNode)
 
-    self.audioEngine.attachNode_(sourceNode)
+    self.audioEngine.attachNode_(self.sourceNode)
     self.audioEngine.connect_to_format_(
-      sourceNode,
+      self.sourceNode,
       self.mainMixer,
       inputFormat,
     )
@@ -199,7 +214,9 @@ class Synthesizer(NSObject):
   @objc_method
   def stop(self) -> None:
     print(f'\t\t{NSStringFromClass(__class__)}: stop')
+    #pdbr.state(self.audioEngine)
     self.audioEngine.stop()
+    self.audioEngine.detachNode_(self.sourceNode)
 
   @objc_method
   def dispose(self) -> None:
