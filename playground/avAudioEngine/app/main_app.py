@@ -149,17 +149,27 @@ class Synthesizer(NSObject):
     ) -> ctypes.c_int32:
       abl = outputData.contents
       for frame in range(frameCount):
+        
         sampleVal = sin(440.0 * 2.0 * pi * self.time)
         self.time += self.deltaTime
-
+        
         for idx in range(abl.mNumberBuffers):
-          #buf = abl.mBuffers[idx].
-          if idx == 0:
-            #buf = buffer.
-            print(buffer[frame])
-
-      #print('---')
-      #print(outputData.contents.mBuffers)
+          buf_addr = (ctypes.addressof(abl.mBuffers) +
+                      idx * ctypes.sizeof(AudioBuffer))
+          audio_buf = AudioBuffer.from_address(buf_addr)
+          buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
+          buf[frame] = sampleVal
+          #print(sampleVal)
+        
+        '''
+        for bufferr in range(abl.mNumberBuffers):
+          _mData = abl.mBuffers[bufferr].mData
+          _pointer = ctypes.POINTER(ctypes.c_float * frameCount)
+          buffer = ctypes.cast(_mData, _pointer).contents
+          buffer[frame] = sampleVal
+        '''
+        
+        
 
       return kAudio_NoError
 
@@ -269,6 +279,7 @@ class MainViewController(UIViewController):
 
     self.synth = Synthesizer.new()
     self.synth.prepare()
+    self.synth.start()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -283,7 +294,7 @@ class MainViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
-    self.synth.start()
+    #self.synth.start()
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:
@@ -298,7 +309,7 @@ class MainViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
-    self.synth.stop()
+    #self.synth.stop()
 
   @objc_method
   def viewWillDisappear_(self, animated: bool) -> None:
