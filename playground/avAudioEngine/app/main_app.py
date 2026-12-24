@@ -16,7 +16,7 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 
 import ctypes
-import weakref
+from math import sin, pi
 
 from pyrubicon.objc import (
   Block,
@@ -27,6 +27,7 @@ from pyrubicon.objc import (
   objc_property,
 )  # api
 from pyrubicon.objc import send_super, objc_id  # runtime
+from pyrubicon.objc.types import with_preferred_encoding
 
 from objc_frameworks.Foundation import NSStringFromClass
 
@@ -48,6 +49,30 @@ AVAudioSourceNode = ObjCClass('AVAudioSourceNode')
 UIViewController = ObjCClass('UIViewController')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
+
+kAudio_NoError: ctypes.c_int32 | int = 0
+
+_AudioBuffer_encoding = b'{AudioBuffer=II^v}'
+
+
+@with_preferred_encoding(_AudioBuffer_encoding)
+class AudioBuffer(ctypes.Structure):
+  _fields_ = [
+    ('mNumberChannels', ctypes.c_uint32),
+    ('mDataByteSize', ctypes.c_uint32),
+    ('mData', ctypes.c_void_p),
+  ]
+
+
+_AudioBufferList_encoding = b'{AudioBufferList=I[1{AudioBuffer=II^v}]}'
+
+
+@with_preferred_encoding(_AudioBufferList_encoding)
+class AudioBufferList(ctypes.Structure):
+  _fields_ = [
+    ('mNumberBuffers', ctypes.c_uint32),
+    ('mBuffers', AudioBuffer * 1),
+  ]
 
 
 class Synthesizer(NSObject):
@@ -106,10 +131,7 @@ class Synthesizer(NSObject):
 
   @objc_method
   def start(self) -> None:
-    
-    weak_self = weakref.ref(self)
     print(f'\t\t{NSStringFromClass(__class__)}: start')
-
 
     inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
       self.format.commonFormat,
@@ -120,16 +142,26 @@ class Synthesizer(NSObject):
 
     #@Block
     def renderBlock(
-      isSilence: objc_id,
-      timestamp: objc_id,
-      frameCount: objc_id,
-      outputData: objc_id,
-    ) -> objc_id:
-      print(f'test: {weak_self()} : {self}')
-      if (strong_self := weak_self()) is None:
-        return
+        isSilence: ctypes.c_bool,
+        timestamp: ctypes.c_void_p,
+        frameCount: ctypes.c_uint32,
+        outputData: ctypes.POINTER(AudioBufferList),
+    ) -> ctypes.c_int32:
+      abl = outputData.contents
+      for frame in range(frameCount):
+        sampleVal = sin(440.0 * 2.0 * pi * self.time)
+        self.time += self.deltaTime
 
-      return 0
+        for idx in range(abl.mNumberBuffers):
+          #buf = abl.mBuffers[idx].
+          if idx == 0:
+            #buf = buffer.
+            print(buffer[frame])
+
+      #print('---')
+      #print(outputData.contents.mBuffers)
+
+      return kAudio_NoError
 
     sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
 
@@ -237,7 +269,6 @@ class MainViewController(UIViewController):
 
     self.synth = Synthesizer.new()
     self.synth.prepare()
-    
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -253,7 +284,6 @@ class MainViewController(UIViewController):
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
     self.synth.start()
-    
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:

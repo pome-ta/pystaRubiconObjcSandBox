@@ -1,3 +1,9 @@
+# 📝 2026/12/23
+
+[Pythonista3 でAVAudioSourceNode を使って音を生成して鳴らそう! 前編 #Mobile - Qiita](https://qiita.com/pome-ta/items/92a41e15b8eec5b51fb3)
+
+参照コードが点在しててようわからんくなってる
+
 # 📝 2026/12/22
 
 
