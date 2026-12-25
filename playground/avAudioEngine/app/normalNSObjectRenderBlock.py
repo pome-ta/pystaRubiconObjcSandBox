@@ -16,6 +16,7 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 
 import ctypes
+import weakref
 from math import sin, tau
 
 from pyrubicon.objc import (
@@ -30,6 +31,7 @@ from pyrubicon.objc.types import with_preferred_encoding
 
 from objc_frameworks.Foundation import NSStringFromClass
 
+from rbedge.utils import readonly_properties
 from rbedge import pdbr
 
 __all__: list[str] = [
@@ -71,14 +73,42 @@ class AudioBufferList(ctypes.Structure):
   ]
 
 
+class ReleaseChecker(NSObject):
+  """
+  確認用: rubicon-objc で参照が解決され`dealloc` まで走るか
+  """
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
+
+  @objc_method
+  def init(self) -> ObjCInstance:
+    self = ObjCInstance(send_super(
+      __class__,
+      self,
+      'init',
+      restype=objc_id,
+    ))
+    print(f'\t\t{NSStringFromClass(__class__)}: init')
+    if self is None:
+      return
+
+    return self
+
+
 class RenderState:
   """
   インスタンス化せずにclass変数に対して更新
   """
   time: float = 0.0
   deltaTime: float = 0.0
+  rc: ReleaseChecker = ReleaseChecker.new()
 
 
+@readonly_properties('sourceNode')
 class Synthesizer(NSObject):
 
   audioEngine: AVAudioEngine | ObjCInstance = objc_property()
@@ -86,7 +116,10 @@ class Synthesizer(NSObject):
   mainMixer: ObjCInstance = objc_property()
   outputNode: ObjCInstance = objc_property()
   format: ObjCInstance = objc_property()
-  sourceNode: AVAudioSourceNode = objc_property()
+  _sourceNode: AVAudioSourceNode | ObjCInstance | None = objc_property()
+
+  time: float = objc_property(float)
+  deltaTime: float = objc_property(float)
 
   @objc_method
   def dealloc(self) -> None:
@@ -108,8 +141,47 @@ class Synthesizer(NSObject):
 
     self.audioEngine = AVAudioEngine.new()
     self.sampleRate = 44100.0
+    self._sourceNode = None
+
+    self.time = 0.0
+    self.deltaTime = 0.0
 
     return self
+
+  @objc_method  # declare_property - getter
+  def sourceNode(self) -> ObjCInstance:
+    weak_self = weakref.ref(self)
+
+    if (strong_self := weak_self()) is None:
+      return
+    if strong_self._sourceNode is None:
+
+      def renderBlock(
+          isSilence: ctypes.c_bool,
+          timestamp: ctypes.c_void_p,
+          frameCount: ctypes.c_uint32,
+          outputData: ctypes.POINTER(AudioBufferList),
+      ) -> ctypes.c_int32:
+        abl = outputData.contents
+        for frame in range(frameCount):
+          sampleVal = sin(440.0 * tau * RenderState.time)
+          RenderState.time += RenderState.deltaTime
+
+          #sampleVal = sin(440.0 * tau * strong_self.time)
+          #strong_self.time += strong_self.deltaTime
+
+          for idx in range(abl.mNumberBuffers):
+            buf_addr = (ctypes.addressof(abl.mBuffers) +
+                        idx * ctypes.sizeof(AudioBuffer))
+            audio_buf = AudioBuffer.from_address(buf_addr)
+            buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
+            buf[frame] = sampleVal
+
+        return kAudio_NoError
+
+      strong_self._sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
+        renderBlock)
+    return strong_self._sourceNode
 
   @objc_method
   def prepare(self) -> None:
@@ -122,12 +194,14 @@ class Synthesizer(NSObject):
       self.sampleRate = float(self.format.sampleRate)
       RenderState.deltaTime = 1 / float(self.sampleRate)
 
+      self.deltaTime = 1 / float(self.sampleRate)
+
     initAudioEngene()
 
   @objc_method
   def start(self) -> None:
     print(f'\t\t{NSStringFromClass(__class__)}: --- start')
-
+    '''
     #@Block
     def renderBlock(
         isSilence: ctypes.c_bool,
@@ -149,15 +223,16 @@ class Synthesizer(NSObject):
 
       return kAudio_NoError
 
+    self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
+      renderBlock)
+    '''
+
     inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
       self.format.commonFormat,
       sampleRate=self.sampleRate,
       channels=1,
       interleaved=self.format.isInterleaved(),
     )
-
-    self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
-      renderBlock)
 
     self.audioEngine.attachNode_(self.sourceNode)
     self.audioEngine.connect_to_format_error_(

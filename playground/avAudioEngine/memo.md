@@ -1,3 +1,28 @@
+# 📝 2026/12/25
+
+
+## Python のclass でもいけるかも？
+
+getter するとか考えると、Python のみの方でもいいかも？
+一旦両方で確認してく
+
+
+## `self.time` とかの参照問題
+
+
+ほぼ、global な感じで置くのが正義か？
+
+```python
+class RenderState:
+  """
+  インスタンス化せずにclass変数に対して更新
+  """
+  time: float = 0.0
+  deltaTime: float = 0.0
+```
+
+
+
 # 📝 2026/12/24
 
 ## `NSObject` 継承のclass にする必要性、、、

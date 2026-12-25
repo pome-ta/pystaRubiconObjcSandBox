@@ -17,7 +17,7 @@ if __name__ == '__main__':
 
 import ctypes
 import weakref
-from math import sin, pi
+from math import sin, tau
 
 from pyrubicon.objc import (
   NSObject,
@@ -37,7 +37,7 @@ __all__: list[str] = [
   'main',
 ]
 
-TAU = pi * 2
+
 
 # --- core Audio
 AVAudioEngine = ObjCClass('AVAudioEngine')
@@ -74,7 +74,10 @@ class AudioBufferList(ctypes.Structure):
   ]
 
 
-class Hoge(NSObject):
+class ReleaseChecker(NSObject):
+  """
+  確認用: rubicon-objc で参照が解決され`dealloc` まで走るか
+  """
 
   @objc_method
   def dealloc(self) -> None:
@@ -97,7 +100,15 @@ class Hoge(NSObject):
     return self
 
 
+class RenderState:
+  
+  time: float = 0.0
+  deltaTime: float = 0.0
+
+
 class Synthesizer:
+
+  _sourceNode: AVAudioSourceNode | None
 
   def __init__(self):
 
@@ -105,7 +116,44 @@ class Synthesizer:
     self.sampleRate = 44100.0
     self.time = 0.0
     self.deltaTime = 0.0
-    self.hoge = Hoge.new()
+    self.rc = ReleaseChecker.new()
+
+  @property
+  def sourceNode(self) -> AVAudioSourceNode:
+
+    try:
+      return self._sourceNode
+    except AttributeError:
+
+      def renderBlock(
+          isSilence: ctypes.c_bool,
+          timestamp: ctypes.c_void_p,
+          frameCount: ctypes.c_uint32,
+          outputData: ctypes.POINTER(AudioBufferList),
+      ) -> ctypes.c_int32:
+        abl = outputData.contents
+        for frame in range(frameCount):
+          #sampleVal = sin(440.0 * TAU * state['time'])
+          #state['time'] += state['deltaTime']
+          #sampleVal = sin(440.0 * TAU * self.time)
+          #self.time += self.deltaTime
+
+          sampleVal = sin(440.0 * tau * RenderState.time)
+          RenderState.time += RenderState.deltaTime
+
+          for idx in range(abl.mNumberBuffers):
+            buf_addr = (ctypes.addressof(abl.mBuffers) +
+                        idx * ctypes.sizeof(AudioBuffer))
+            audio_buf = AudioBuffer.from_address(buf_addr)
+            buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
+            buf[frame] = sampleVal
+
+        return kAudio_NoError
+
+      self._sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
+        renderBlock)
+
+      return self._sourceNode
 
   def prepare(self) -> None:
 
@@ -116,9 +164,11 @@ class Synthesizer:
 
       self.sampleRate = float(self.format.sampleRate)
       self.deltaTime = 1 / float(self.sampleRate)
+      RenderState.deltaTime = 1 / float(self.sampleRate)
 
     initAudioEngene()
 
+  '''
   def renderBlock(
       self,
       isSilence: ctypes.c_bool,
@@ -160,6 +210,7 @@ class Synthesizer:
       frameCount,
       outputData,
     )
+  '''
 
   def start(self) -> None:
 
@@ -168,7 +219,7 @@ class Synthesizer:
       'time': self.time,
       'deltaTime': self.deltaTime,
     }
-    
+
     #print(self.deltaTime)
 
     def ge():
@@ -186,10 +237,13 @@ class Synthesizer:
       #ge()
       abl = outputData.contents
       for frame in range(frameCount):
-        sampleVal = sin(440.0 * TAU * state['time'])
-        state['time'] += state['deltaTime']
+        #sampleVal = sin(440.0 * TAU * state['time'])
+        #state['time'] += state['deltaTime']
         #sampleVal = sin(440.0 * TAU * self.time)
         #self.time += self.deltaTime
+
+        sampleVal = sin(440.0 * TAU * RenderState.time)
+        RenderState.time += RenderState.deltaTime
 
         for idx in range(abl.mNumberBuffers):
           buf_addr = (ctypes.addressof(abl.mBuffers) +
@@ -208,8 +262,7 @@ class Synthesizer:
       interleaved=self.format.isInterleaved(),
     )
 
-    self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
-      self.renderBlock)
+    #self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
 
     self.audioEngine.attachNode_(self.sourceNode)
     self.audioEngine.connect_to_format_error_(
