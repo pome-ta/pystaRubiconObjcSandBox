@@ -125,18 +125,22 @@ class Synthesizer(NSObject):
           frameCount: ctypes.c_uint32,
           outputData: ctypes.POINTER(AudioBufferList),
       ) -> ctypes.c_int32:
-
+        
         abl = outputData.contents
+        buffers_ptr = ctypes.cast(
+          abl.mBuffers,
+          ctypes.POINTER(AudioBuffer),
+        )
 
         for frame in range(frameCount):
           sampleVal = sin(440.0 * tau * RenderState.time)
           RenderState.time += RenderState.deltaTime
 
           for idx in range(abl.mNumberBuffers):
-            _buf_addr = (ctypes.addressof(abl.mBuffers) +
-                         idx * ctypes.sizeof(AudioBuffer))
-            _audio_buf = AudioBuffer.from_address(_buf_addr)
-            buf = ctypes.cast(_audio_buf.mData, ctypes.POINTER(ctypes.c_float))
+            buf = ctypes.cast(
+              buffers_ptr[idx].mData,
+              ctypes.POINTER(ctypes.c_float),
+            )
             buf[frame] = sampleVal
 
         return kAudio_NoError
@@ -161,7 +165,7 @@ class Synthesizer(NSObject):
 
   @objc_method
   def start(self) -> None:
-    #print(f'\t\t{NSStringFromClass(__class__)}: --- start')
+    print(f'\t\t{NSStringFromClass(__class__)}: --- start')
 
     inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
       self.format.commonFormat,
