@@ -97,7 +97,7 @@ class ReleaseChecker(NSObject):
       'init',
       restype=objc_id,
     ))
-    #print(f'\t\t{NSStringFromClass(__class__)}: init')
+    print(f'\t\t{NSStringFromClass(__class__)}: init')
     if self is None:
       return
 
@@ -122,6 +122,12 @@ class OscillatorState:
 
 class Oscillator:
 
+  def __init__(self):
+    self.signal_method = self._signal()
+    print('Oscillator:')
+    self.rc = ReleaseChecker.new()
+
+  '''
   @classmethod
   def signal(cls, time: float) -> float:
     # update_tone()
@@ -141,6 +147,47 @@ class Oscillator:
         wave = cls.sine(time)
 
     return wave
+  '''
+
+  def _signal(self):
+    match OscillatorState.type:
+      case 0:
+        return self.sine
+      case 1:
+        return self.triangle
+      case 2:
+        return self.sawtooth
+      case 3:
+        return self.square
+      case 4:
+        return self.whiteNoise
+      case _:
+        return self.sine
+
+  def signal(self, time: float) -> float:
+    return self.signal_method(time)
+
+  '''
+  def signal(self, time: float) -> float:
+    # update_tone()
+    wave = 0.0
+    #match self.wave_type if self.wave_type is:
+    match OscillatorState.type:
+      case 0:
+        wave = self.sine(time)
+      case 1:
+        wave = self.triangle(time)
+      case 2:
+        wave = self.sawtooth(time)
+      case 3:
+        wave = self.square(time)
+      case 4:
+        wave = self.whiteNoise(time)
+      case _:
+        wave = self.sine(time)
+
+    return wave
+  '''
 
   def update_tone(self):
     # wip: なだらかな変化: 今後実装検討
@@ -199,7 +246,8 @@ class Synthesizer:
 
     self.audioEngine = AVAudioEngine.new()
     self.sampleRate = 44100.0
-    self.rc = ReleaseChecker.new()
+    #print('Synthesizer:')
+    #self.rc = ReleaseChecker.new()
 
   @property
   def sourceNode(self) -> AVAudioSourceNode:
@@ -207,6 +255,8 @@ class Synthesizer:
     try:
       return self._sourceNode
     except AttributeError:
+
+      #osc = Oscillator()
 
       def renderBlock(
           isSilence: ctypes.c_bool,
@@ -220,10 +270,12 @@ class Synthesizer:
           abl.mBuffers,
           ctypes.POINTER(AudioBuffer),
         )
+        osc = Oscillator()
 
         for frame in range(frameCount):
           #sampleVal = sin(440.0 * tau * RenderState.time)
-          sampleVal = Oscillator.signal(RenderState.time)
+          #sampleVal = Oscillator.signal(RenderState.time)
+          sampleVal = osc.signal(RenderState.time)
           RenderState.time += RenderState.deltaTime
 
           for idx in range(abl.mNumberBuffers):
