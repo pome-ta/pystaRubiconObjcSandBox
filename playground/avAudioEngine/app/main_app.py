@@ -122,22 +122,23 @@ class OscillatorState:
 
 class Oscillator:
 
-  def signal(self, time: float) -> float:
+  @classmethod
+  def signal(cls, time: float) -> float:
     # update_tone()
     wave = 0.0
     match OscillatorState.type:
       case 0:
-        wave = self.sine(time)
+        wave = cls.sine(time)
       case 1:
-        wave = self.triangle(time)
+        wave = cls.triangle(time)
       case 2:
-        wave = self.sawtooth(time)
+        wave = cls.sawtooth(time)
       case 3:
-        wave = self.square(time)
+        wave = cls.square(time)
       case 4:
-        wave = self.whiteNoise(time)
+        wave = cls.whiteNoise(time)
       case _:
-        wave = self.sine(time)
+        wave = cls.sine(time)
 
     return wave
 
@@ -198,7 +199,6 @@ class Synthesizer:
 
     self.audioEngine = AVAudioEngine.new()
     self.sampleRate = 44100.0
-    self.osc = Oscillator()
     self.rc = ReleaseChecker.new()
 
   @property
@@ -223,7 +223,7 @@ class Synthesizer:
 
         for frame in range(frameCount):
           #sampleVal = sin(440.0 * tau * RenderState.time)
-          sampleVal = self.osc.signal(RenderState.time)
+          sampleVal = Oscillator.signal(RenderState.time)
           RenderState.time += RenderState.deltaTime
 
           for idx in range(abl.mNumberBuffers):
