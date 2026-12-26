@@ -16,8 +16,8 @@ if __name__ == '__main__':
         f'{_TARGET_NAME} not found'))
 
 import ctypes
-import weakref
 from math import sin, tau
+from random import uniform
 
 from pyrubicon.objc import (
   NSObject,
@@ -30,14 +30,17 @@ from pyrubicon.objc import send_super, objc_id  # runtime
 from pyrubicon.objc.types import with_preferred_encoding
 
 from objc_frameworks.Foundation import NSStringFromClass
+from objc_frameworks.UIKit import (
+  UIControlEvents,  # .UIControl
+  UILayoutConstraintAxis,  # .UIView
+  UIStackViewAlignment,  # .UIStackView
+)
 
 from rbedge import pdbr
 
 __all__: list[str] = [
   'main',
 ]
-
-
 
 # --- core Audio
 AVAudioEngine = ObjCClass('AVAudioEngine')
@@ -48,6 +51,7 @@ AVAudioSourceNode = ObjCClass('AVAudioSourceNode')
 UIViewController = ObjCClass('UIViewController')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
+UISlider = ObjCClass('UISlider')
 
 kAudio_NoError: ctypes.c_int32 | int = 0
 
@@ -76,7 +80,7 @@ class AudioBufferList(ctypes.Structure):
 
 class ReleaseChecker(NSObject):
   """
-  確認用: rubicon-objc で参照が解決され`dealloc` まで走るか
+  確認用: rubicon-objc で参照が解決され`dealloc` まで走るか
   """
 
   @objc_method
@@ -101,9 +105,89 @@ class ReleaseChecker(NSObject):
 
 
 class RenderState:
-  
+  """
+  インスタンス化せずにclass変数に対して更新
+  """
   time: float = 0.0
   deltaTime: float = 0.0
+
+
+class OscillatorState:
+  """
+  インスタンス化せずにclass変数に対して更新
+  """
+  tone: float = 440.0
+  type: int = 0
+
+
+class Oscillator:
+
+  def signal(self, time: float) -> float:
+    # update_tone()
+    wave = 0.0
+    match OscillatorState.type:
+      case 0:
+        wave = self.sine(time)
+      case 1:
+        wave = self.triangle(time)
+      case 2:
+        wave = self.sawtooth(time)
+      case 3:
+        wave = self.square(time)
+      case 4:
+        wave = self.whiteNoise(time)
+      case _:
+        wave = self.sine(time)
+
+    return wave
+
+  def update_tone(self):
+    # wip: なだらかな変化: 今後実装検討
+    pass
+
+  @staticmethod
+  def sine(time: float) -> float:
+    wave = sin(OscillatorState.tone * tau * time)
+    return wave
+
+  @staticmethod
+  def triangle(time: float) -> float:
+    amplitude = 1.0
+    period = 1.0 / OscillatorState.tone
+    currentTime = time % period
+    value = currentTime / period
+    result = 0.0
+    if value < 0.25:
+      result = value * 4
+    elif value < 0.75:
+      result = 2.0 - (value * 4.0)
+    else:
+      result = value * 4 - 4.0
+    wave = amplitude * result
+    return wave
+
+  @staticmethod
+  def sawtooth(time: float) -> float:
+    amplitude = 1.0
+    period = 1.0 / OscillatorState.tone
+    currentTime = time % period
+    wave = amplitude * ((currentTime / period) * 2 - 1.0)
+    return wave
+
+  @staticmethod
+  def square(time: float) -> float:
+    period = 1.0 / OscillatorState.tone
+    currentTime = time % period
+    if (currentTime / period) < 0.5:
+      wave = amplitude
+    else:
+      wave = -1.0 * amplitude
+    return wave
+
+  @staticmethod
+  def whiteNoise(_time: float) -> float:
+    wave = uniform(-1.0, 1.0)
+    return wave
 
 
 class Synthesizer:
@@ -114,8 +198,7 @@ class Synthesizer:
 
     self.audioEngine = AVAudioEngine.new()
     self.sampleRate = 44100.0
-    self.time = 0.0
-    self.deltaTime = 0.0
+    self.osc = Oscillator()
     self.rc = ReleaseChecker.new()
 
   @property
@@ -131,28 +214,29 @@ class Synthesizer:
           frameCount: ctypes.c_uint32,
           outputData: ctypes.POINTER(AudioBufferList),
       ) -> ctypes.c_int32:
-        abl = outputData.contents
-        for frame in range(frameCount):
-          #sampleVal = sin(440.0 * TAU * state['time'])
-          #state['time'] += state['deltaTime']
-          #sampleVal = sin(440.0 * TAU * self.time)
-          #self.time += self.deltaTime
 
-          sampleVal = sin(440.0 * tau * RenderState.time)
+        abl = outputData.contents
+        buffers_ptr = ctypes.cast(
+          abl.mBuffers,
+          ctypes.POINTER(AudioBuffer),
+        )
+
+        for frame in range(frameCount):
+          #sampleVal = sin(440.0 * tau * RenderState.time)
+          sampleVal = self.osc.signal(RenderState.time)
           RenderState.time += RenderState.deltaTime
 
           for idx in range(abl.mNumberBuffers):
-            buf_addr = (ctypes.addressof(abl.mBuffers) +
-                        idx * ctypes.sizeof(AudioBuffer))
-            audio_buf = AudioBuffer.from_address(buf_addr)
-            buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
+            buf = ctypes.cast(
+              buffers_ptr[idx].mData,
+              ctypes.POINTER(ctypes.c_float),
+            )
             buf[frame] = sampleVal
 
         return kAudio_NoError
 
-      self._sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
-        renderBlock)
-
+      _sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
+      self._sourceNode = _sourceNode
       return self._sourceNode
 
   def prepare(self) -> None:
@@ -163,97 +247,12 @@ class Synthesizer:
       self.format = self.outputNode.inputFormatForBus_(0)
 
       self.sampleRate = float(self.format.sampleRate)
-      self.deltaTime = 1 / float(self.sampleRate)
       RenderState.deltaTime = 1 / float(self.sampleRate)
 
     initAudioEngene()
 
-  '''
-  def renderBlock(
-      self,
-      isSilence: ctypes.c_bool,
-      timestamp: ctypes.c_void_p,
-      frameCount: ctypes.c_uint32,
-      outputData: ctypes.POINTER(AudioBufferList),
-  ) -> ctypes.c_int32:
-    #ge()
-    state = {
-      'time': 0.0,
-      'deltaTime': 0.001,
-    }
-
-    def sourceNodeRenderBlock(
-        isSilence: ctypes.c_bool,
-        timestamp: ctypes.c_void_p,
-        frameCount: ctypes.c_uint32,
-        outputData: ctypes.POINTER(AudioBufferList),
-    ) -> ctypes.c_int32:
-      abl = outputData.contents
-      for frame in range(frameCount):
-        sampleVal = sin(440.0 * TAU * state['time'])
-        state['time'] += state['deltaTime']
-        #sampleVal = sin(440.0 * TAU * self.time)
-        #self.time += self.deltaTime
-
-        for idx in range(abl.mNumberBuffers):
-          buf_addr = (ctypes.addressof(abl.mBuffers) +
-                      idx * ctypes.sizeof(AudioBuffer))
-          audio_buf = AudioBuffer.from_address(buf_addr)
-          buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
-          buf[frame] = sampleVal
-
-      return kAudio_NoError
-
-    return sourceNodeRenderBlock(
-      isSilence,
-      timestamp,
-      frameCount,
-      outputData,
-    )
-  '''
-
   def start(self) -> None:
-
-    # xxx: `self` で取らない: 読み書きの遅さと、参照問題
-    state = {
-      'time': self.time,
-      'deltaTime': self.deltaTime,
-    }
-
-    #print(self.deltaTime)
-
-    def ge():
-
-      print('ho')
-
-    #@Block
-    '''
-    def renderBlock(
-        isSilence: ctypes.c_bool,
-        timestamp: ctypes.c_void_p,
-        frameCount: ctypes.c_uint32,
-        outputData: ctypes.POINTER(AudioBufferList),
-    ) -> ctypes.c_int32:
-      #ge()
-      abl = outputData.contents
-      for frame in range(frameCount):
-        #sampleVal = sin(440.0 * TAU * state['time'])
-        #state['time'] += state['deltaTime']
-        #sampleVal = sin(440.0 * TAU * self.time)
-        #self.time += self.deltaTime
-
-        sampleVal = sin(440.0 * TAU * RenderState.time)
-        RenderState.time += RenderState.deltaTime
-
-        for idx in range(abl.mNumberBuffers):
-          buf_addr = (ctypes.addressof(abl.mBuffers) +
-                      idx * ctypes.sizeof(AudioBuffer))
-          audio_buf = AudioBuffer.from_address(buf_addr)
-          buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
-          buf[frame] = sampleVal
-
-      return kAudio_NoError
-    '''
+    print(f'\t\t{self.__class__.__name__}: --- start')
 
     inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
       self.format.commonFormat,
@@ -261,9 +260,6 @@ class Synthesizer:
       channels=1,
       interleaved=self.format.isInterleaved(),
     )
-
-    #self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(renderBlock)
-
     self.audioEngine.attachNode_(self.sourceNode)
     self.audioEngine.connect_to_format_error_(
       self.sourceNode,
@@ -277,160 +273,26 @@ class Synthesizer:
       None,
       None,
     )
-
     self.mainMixer.outputVolume = 0.5
 
-    self.audioEngine.prepare()
+    self.audioEngine.prepare()  # xxx: 不要かも、、、
     try:
       self.audioEngine.startAndReturnError_(None)
     except Exception as e:
       print(f'{e}: エラー')
 
-  #@objc_method
   def stop(self) -> None:
-
+    print(f'\t\t{self.__class__.__name__}: --- stop')
     self.audioEngine.stop()
 
   def dispose(self) -> None:
-    #print(f'\t\t{NSStringFromClass(__class__)}: dispose')
     self.stop()
-
-
-'''
-class Synthesizer(NSObject):
-
-  audioEngine: AVAudioEngine | ObjCInstance = objc_property()
-  sampleRate: float = objc_property(float)
-  time: float = objc_property(float)
-  deltaTime: float = objc_property(float)
-  mainMixer: ObjCInstance = objc_property()
-  outputNode: ObjCInstance = objc_property()
-  format: ObjCInstance = objc_property()
-  sourceNode: AVAudioSourceNode = objc_property(weak=True)
-
-  @objc_method
-  def dealloc(self) -> None:
-    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
-    print(f'\t\t\t- {NSStringFromClass(__class__)}: dealloc')
-    pass
-
-  @objc_method
-  def init(self) -> ObjCInstance:
-    self = ObjCInstance(send_super(
-      __class__,
-      self,
-      'init',
-      restype=objc_id,
-    ))
-    #print(f'\t\t{NSStringFromClass(__class__)}: init')
-    if self is None:
-      return
-
-    self.audioEngine = AVAudioEngine.new()
-    self.sampleRate = 44100.0
-    self.time = 0.0
-    self.deltaTime = 0.0
-
-    return self
-
-  @objc_method
-  def prepare(self) -> None:
-
-    def initAudioEngene() -> None:
-      self.mainMixer = self.audioEngine.mainMixerNode
-      self.outputNode = self.audioEngine.outputNode
-      self.format = self.outputNode.inputFormatForBus_(0)
-
-      self.sampleRate = float(self.format.sampleRate)
-      self.deltaTime = 1 / float(self.sampleRate)
-
-    initAudioEngene()
-
-  @objc_method
-  def start(self) -> None:
-    print(f'\t\t{NSStringFromClass(__class__)}: --- start')
-    weak_self = weakref.ref(self)
-
-    # xxx: `self` で取らない: 読み書きの遅さと、参照問題
-    state = {
-      'time': self.time,
-      'deltaTime': self.deltaTime,
-    }
-    
-    def ge():
-      
-      print('ho')
-
-    #@Block
-    def renderBlock(
-        isSilence: ctypes.c_bool,
-        timestamp: ctypes.c_void_p,
-        frameCount: ctypes.c_uint32,
-        outputData: ctypes.POINTER(AudioBufferList),
-    ) -> ctypes.c_int32:
-      ge()
-      abl = outputData.contents
-      for frame in range(frameCount):
-        sampleVal = sin(440.0 * TAU * state['time'])
-        state['time'] += state['deltaTime']
-        
-
-        for idx in range(abl.mNumberBuffers):
-          buf_addr = (ctypes.addressof(abl.mBuffers) +
-                      idx * ctypes.sizeof(AudioBuffer))
-          audio_buf = AudioBuffer.from_address(buf_addr)
-          buf = ctypes.cast(audio_buf.mData, ctypes.POINTER(ctypes.c_float))
-          buf[frame] = sampleVal
-
-      return kAudio_NoError
-
-    inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
-      self.format.commonFormat,
-      sampleRate=self.sampleRate,
-      channels=1,
-      interleaved=self.format.isInterleaved(),
-    )
-
-    self.sourceNode = AVAudioSourceNode.alloc().initWithRenderBlock_(
-      renderBlock)
-
-    self.audioEngine.attachNode_(self.sourceNode)
-    self.audioEngine.connect_to_format_error_(
-      self.sourceNode,
-      self.mainMixer,
-      inputFormat,
-      None,
-    )
-    self.audioEngine.connect_to_format_error_(
-      self.mainMixer,
-      self.outputNode,
-      None,
-      None,
-    )
-
-    self.mainMixer.outputVolume = 0.5
-
-    self.audioEngine.prepare()
-    try:
-      self.audioEngine.startAndReturnError_(None)
-    except Exception as e:
-      print(f'{e}: エラー')
-
-  @objc_method
-  def stop(self) -> None:
-    print(f'\t\t{NSStringFromClass(__class__)}: --- stop')
-    self.audioEngine.stop()
-
-  @objc_method
-  def dispose(self) -> None:
-    #print(f'\t\t{NSStringFromClass(__class__)}: dispose')
-    self.stop()
-'''
 
 
 class MainViewController(UIViewController):
 
   synth: Synthesizer | ObjCInstance = objc_property(object)
+  frequencySlider: UISlider | ObjCInstance = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -498,7 +360,6 @@ class MainViewController(UIViewController):
 
     #self.view.backgroundColor = systemDarkGreen
 
-    #self.synth = Synthesizer.new()
     self.synth = Synthesizer()
     self.synth.prepare()
     self.synth.start()
@@ -575,20 +436,7 @@ class MainViewController(UIViewController):
   # --- layout
   @objc_method
   def setupSubviewsLayout(self) -> None:
-    # ↓ 仮置き
-    self.contentView.addSubview_(subView)
-    subView.translatesAutoresizingMaskIntoConstraints = False
-
-    centerXAnchor = subView.centerXAnchor.constraintEqualToAnchor_(
-      self.contentView.centerXAnchor)
-
-    centerYAnchor = subView.centerYAnchor.constraintEqualToAnchor_(
-      self.contentView.centerYAnchor)
-
-    NSLayoutConstraint.activateConstraints_([
-      centerXAnchor,
-      centerYAnchor,
-    ])
+    pass
 
 
 def main() -> None:
