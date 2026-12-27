@@ -20,7 +20,6 @@ from math import sin, tau
 from random import uniform
 from collections.abc import Callable  # use in Annotations
 
-
 from pyrubicon.objc import (
   NSObject,
   ObjCClass,
@@ -55,30 +54,6 @@ NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
 UISlider = ObjCClass('UISlider')
 
-kAudio_NoError: ctypes.c_int32 | int = 0
-
-_AudioBuffer_encoding = b'{AudioBuffer=II^v}'
-
-
-@with_preferred_encoding(_AudioBuffer_encoding)
-class AudioBuffer(ctypes.Structure):
-  _fields_ = [
-    ('mNumberChannels', ctypes.c_uint32),
-    ('mDataByteSize', ctypes.c_uint32),
-    ('mData', ctypes.c_void_p),
-  ]
-
-
-_AudioBufferList_encoding = b'{AudioBufferList=I[1{AudioBuffer=II^v}]}'
-
-
-@with_preferred_encoding(_AudioBufferList_encoding)
-class AudioBufferList(ctypes.Structure):
-  _fields_ = [
-    ('mNumberBuffers', ctypes.c_uint32),
-    ('mBuffers', AudioBuffer * 1),
-  ]
-
 
 class ReleaseChecker(NSObject):
   """
@@ -106,6 +81,32 @@ class ReleaseChecker(NSObject):
     return self
 
 
+# --- audio
+kAudio_NoError: ctypes.c_int32 | int = 0
+
+_AudioBuffer_encoding = b'{AudioBuffer=II^v}'
+
+
+@with_preferred_encoding(_AudioBuffer_encoding)
+class AudioBuffer(ctypes.Structure):
+  _fields_ = [
+    ('mNumberChannels', ctypes.c_uint32),
+    ('mDataByteSize', ctypes.c_uint32),
+    ('mData', ctypes.c_void_p),
+  ]
+
+
+_AudioBufferList_encoding = b'{AudioBufferList=I[1{AudioBuffer=II^v}]}'
+
+
+@with_preferred_encoding(_AudioBufferList_encoding)
+class AudioBufferList(ctypes.Structure):
+  _fields_ = [
+    ('mNumberBuffers', ctypes.c_uint32),
+    ('mBuffers', AudioBuffer * 1),
+  ]
+
+
 class RenderState:
   """
   インスタンス化せずにclass変数に対して更新
@@ -119,80 +120,56 @@ class OscillatorState:
   インスタンス化せずにclass変数に対して更新
   """
   tone: float = 440.0
-  amplitude:float=0.5
+  amplitude: float = 0.5
   type: int = 0
 
 
 class Oscillator:
 
-  def __init__(self, type:int=None):
-    self.type = OscillatorState.type if type is None else type
-    
-    self.signal_method = self._signal
+  def __init__(self, wave_type: int = None):
+    self._wave_type = wave_type
+
+    match self.wave_type:
+      case 0:
+        _callback = self.sine
+      case 1:
+        _callback = self.triangle
+      case 2:
+        _callback = self.sawtooth
+      case 3:
+        _callback = self.square
+      case 4:
+        _callback = self.whiteNoise
+      case _:
+        _callback = self.sine
+
+    self._callback = _callback
+
     #print('Oscillator:')
     #self.rc = ReleaseChecker.new()
 
-  @classmethod
-  def signal_type(cls, time: float) -> float:
-    # update_tone()
-    wave = 0.0
-    match OscillatorState.type:
-      case 0:
-        wave = cls.sine(time)
-      case 1:
-        wave = cls.triangle(time)
-      case 2:
-        wave = cls.sawtooth(time)
-      case 3:
-        wave = cls.square(time)
-      case 4:
-        wave = cls.whiteNoise(time)
-      case _:
-        wave = cls.sine(time)
-
-    return wave
-
-
   @property
-  def _signal(self) -> Callable[[float], float]:
-    match OscillatorState.type:
-      case 0:
-        return self.sine
-      case 1:
-        return self.triangle
-      case 2:
-        return self.sawtooth
-      case 3:
-        return self.square
-      case 4:
-        return self.whiteNoise
-      case _:
-        return self.sine
+  def wave_type(self) -> int:
+    if self._wave_type is None:  # xxx: 不要？処理が重複？
+      self._wave_type = OscillatorState.type
+    return self._wave_type
 
-  def signal(self, time: float) -> float:
-    return self.signal_method(time)
+  @wave_type.setter
+  def wave_type(self, set_type: int = None) -> None:
+    if set_type is not None:
+      wave_type = set_type
+    else:
+      wave_type = OscillatorState.type
+    self._wave_type = wave_type
 
-  '''
+  @classmethod
+  def signal_by_type(cls, wave_type: int = None) -> Callable[[float], float]:
+    #osc = cls()
+    return cls(wave_type).signal
+
   def signal(self, time: float) -> float:
     # update_tone()
-    wave = 0.0
-    #match self.wave_type if self.wave_type is:
-    match OscillatorState.type:
-      case 0:
-        wave = self.sine(time)
-      case 1:
-        wave = self.triangle(time)
-      case 2:
-        wave = self.sawtooth(time)
-      case 3:
-        wave = self.square(time)
-      case 4:
-        wave = self.whiteNoise(time)
-      case _:
-        wave = self.sine(time)
-
-    return wave
-  '''
+    return self._callback(time)
 
   def update_tone(self):
     # wip: なだらかな変化: 今後実装検討
@@ -275,12 +252,14 @@ class Synthesizer:
           abl.mBuffers,
           ctypes.POINTER(AudioBuffer),
         )
-        osc = Oscillator()
+        #osc = Oscillator()
+        signal = Oscillator.signal_by_type()
 
         for frame in range(frameCount):
           #sampleVal = sin(440.0 * tau * RenderState.time)
           #sampleVal = Oscillator.signal(RenderState.time)
-          sampleVal = osc.signal(RenderState.time)
+          #sampleVal = osc.signal(RenderState.time)
+          sampleVal = signal(RenderState.time)
           RenderState.time += RenderState.deltaTime
 
           for idx in range(abl.mNumberBuffers):
