@@ -18,6 +18,8 @@ if __name__ == '__main__':
 import ctypes
 from math import sin, tau
 from random import uniform
+from collections.abc import Callable  # use in Annotations
+
 
 from pyrubicon.objc import (
   NSObject,
@@ -97,7 +99,7 @@ class ReleaseChecker(NSObject):
       'init',
       restype=objc_id,
     ))
-    print(f'\t\t{NSStringFromClass(__class__)}: init')
+    #print(f'\t\t{NSStringFromClass(__class__)}: init')
     if self is None:
       return
 
@@ -117,19 +119,21 @@ class OscillatorState:
   インスタンス化せずにclass変数に対して更新
   """
   tone: float = 440.0
+  amplitude:float=0.5
   type: int = 0
 
 
 class Oscillator:
 
-  def __init__(self):
-    self.signal_method = self._signal()
-    print('Oscillator:')
-    self.rc = ReleaseChecker.new()
+  def __init__(self, type:int=None):
+    self.type = OscillatorState.type if type is None else type
+    
+    self.signal_method = self._signal
+    #print('Oscillator:')
+    #self.rc = ReleaseChecker.new()
 
-  '''
   @classmethod
-  def signal(cls, time: float) -> float:
+  def signal_type(cls, time: float) -> float:
     # update_tone()
     wave = 0.0
     match OscillatorState.type:
@@ -147,9 +151,10 @@ class Oscillator:
         wave = cls.sine(time)
 
     return wave
-  '''
 
-  def _signal(self):
+
+  @property
+  def _signal(self) -> Callable[[float], float]:
     match OscillatorState.type:
       case 0:
         return self.sine
@@ -246,8 +251,8 @@ class Synthesizer:
 
     self.audioEngine = AVAudioEngine.new()
     self.sampleRate = 44100.0
-    #print('Synthesizer:')
-    #self.rc = ReleaseChecker.new()
+    print('Synthesizer:')
+    self.rc = ReleaseChecker.new()
 
   @property
   def sourceNode(self) -> AVAudioSourceNode:
