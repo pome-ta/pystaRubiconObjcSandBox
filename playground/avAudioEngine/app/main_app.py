@@ -57,6 +57,7 @@ UIViewController = ObjCClass('UIViewController')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
 UISegmentedControl = ObjCClass('UISegmentedControl')
+UILabel = ObjCClass('UILabel')
 UISlider = ObjCClass('UISlider')
 UIStackView = ObjCClass('UIStackView')
 
@@ -343,7 +344,9 @@ class MainViewController(UIViewController):
 
   synth: Synthesizer | ObjCInstance = objc_property(object)
   segmentedControl: UISegmentedControl | ObjCInstance = objc_property()
-  frequencySlider: UISlider | ObjCInstance = objc_property()
+  label: UILabel | ObjCInstance = objc_property()
+  #frequencySlider: UISlider | ObjCInstance = objc_property()
+  slider: UISlider | ObjCInstance = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -411,6 +414,8 @@ class MainViewController(UIViewController):
 
     #self.view.backgroundColor = systemDarkGreen
 
+    _value = OscillatorState.tone
+
     segmentedControl = UISegmentedControl.alloc().initWithItems_(WAVE_TYPES)
     segmentedControl.selectedSegmentIndex = OscillatorState.type
     segmentedControl.addTarget_action_forControlEvents_(
@@ -419,7 +424,22 @@ class MainViewController(UIViewController):
       UIControlEvents.valueChanged,
     )
 
+    slider = UISlider.new()
+    slider.minimumValue = 110.0
+    slider.maximumValue = 880.0
+    slider.value = _value
+    slider.addTarget(
+      self,
+      action=SEL('sliderValueDidChange:'),
+      forControlEvents=UIControlEvents.valueChanged,
+    )
+
+    label = UILabel.new()
+    label.text = f'frequency: {_value:.2f}'
+
     self.segmentedControl = segmentedControl
+    self.slider = slider
+    self.label = label
 
     self.synth = Synthesizer()
     self.synth.prepare()
@@ -468,7 +488,7 @@ class MainViewController(UIViewController):
       ],
     )
     # print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
-    self.synth.dispose()
+    #self.synth.dispose()
 
   @objc_method
   def viewDidDisappear_(self, animated: bool) -> None:
@@ -483,7 +503,7 @@ class MainViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidDisappear_')
-    #self.synth.dispose()
+    self.synth.dispose()
 
   @objc_method
   def didReceiveMemoryWarning(self) -> None:
@@ -501,6 +521,8 @@ class MainViewController(UIViewController):
   def setupSubviewsLayout(self) -> None:
     stackView = UIStackView.alloc().initWithArrangedSubviews_([
       self.segmentedControl,
+      self.label,
+      self.slider,
     ])
     #stackView.backgroundColor = UIColor.systemDarkGreenColor()
     stackView.axis = UILayoutConstraintAxis.vertical
@@ -509,6 +531,8 @@ class MainViewController(UIViewController):
 
     stackView.translatesAutoresizingMaskIntoConstraints = False
     self.segmentedControl.translatesAutoresizingMaskIntoConstraints = False
+    self.label.translatesAutoresizingMaskIntoConstraints = False
+    self.slider.translatesAutoresizingMaskIntoConstraints = False
 
     areaLayoutGuide = self.view.safeAreaLayoutGuide
     self.view.addSubview_(stackView)
@@ -535,17 +559,31 @@ class MainViewController(UIViewController):
       self.segmentedControl.trailingAnchor.constraintEqualToAnchor_(
         stackView.trailingAnchor),
     ])
-    '''
+    # --- label
     NSLayoutConstraint.activateConstraints_([
-      centerXAnchor,
-      centerYAnchor,
+      self.label.leadingAnchor.constraintEqualToAnchor_(
+        stackView.leadingAnchor),
+      self.label.trailingAnchor.constraintEqualToAnchor_(
+        stackView.trailingAnchor),
     ])
-    '''
+    # --- slider
+    NSLayoutConstraint.activateConstraints_([
+      self.slider.leadingAnchor.constraintEqualToAnchor_(
+        stackView.leadingAnchor),
+      self.slider.trailingAnchor.constraintEqualToAnchor_(
+        stackView.trailingAnchor),
+    ])
 
   @objc_method
   def selectedSegmentDidChange_(self, segmentedControl) -> None:
     index = segmentedControl.selectedSegmentIndex
     OscillatorState.type = index
+
+  @objc_method
+  def sliderValueDidChange_(self, slider) -> None:
+    value = int(slider.value * 100) / 100
+    OscillatorState.tone = value
+    self.label.text = f'frequency: {value:.2f}'
 
 
 def main() -> None:
