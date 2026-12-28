@@ -27,7 +27,11 @@ from pyrubicon.objc import (
   objc_method,
   objc_property,
 )  # api
-from pyrubicon.objc import send_super, objc_id  # runtime
+from pyrubicon.objc import (
+  send_super,
+  objc_id,
+  SEL,
+)  # runtime
 from pyrubicon.objc.types import with_preferred_encoding
 
 from objc_frameworks.Foundation import NSStringFromClass
@@ -52,6 +56,7 @@ AVAudioSourceNode = ObjCClass('AVAudioSourceNode')
 UIViewController = ObjCClass('UIViewController')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
+UISegmentedControl = ObjCClass('UISegmentedControl')
 UISlider = ObjCClass('UISlider')
 
 
@@ -82,6 +87,15 @@ class ReleaseChecker(NSObject):
 
 
 # --- audio
+
+WAVE_TYPES = [
+  'sine',
+  'triangle',
+  'sawtooth',
+  'square',
+  'whiteNoise',
+]
+
 kAudio_NoError: ctypes.c_int32 | int = 0
 
 _AudioBuffer_encoding = b'{AudioBuffer=II^v}'
@@ -148,6 +162,13 @@ class Oscillator:
     #print('Oscillator:')
     #self.rc = ReleaseChecker.new()
 
+  def signal(self, time: float) -> float:
+    return self._callback(time)
+
+  def update_tone(self):
+    # wip: なだらかな変化: 今後実装検討
+    pass
+
   @property
   def wave_type(self) -> int:
     if self._wave_type is None:  # xxx: 不要？処理が重複？
@@ -164,16 +185,7 @@ class Oscillator:
 
   @classmethod
   def signal_by_type(cls, wave_type: int = None) -> Callable[[float], float]:
-    #osc = cls()
     return cls(wave_type).signal
-
-  def signal(self, time: float) -> float:
-    # update_tone()
-    return self._callback(time)
-
-  def update_tone(self):
-    # wip: なだらかな変化: 今後実装検討
-    pass
 
   @staticmethod
   def sine(time: float) -> float:
@@ -206,6 +218,7 @@ class Oscillator:
 
   @staticmethod
   def square(time: float) -> float:
+    amplitude = 1.0
     period = 1.0 / OscillatorState.tone
     currentTime = time % period
     if (currentTime / period) < 0.5:
@@ -328,6 +341,7 @@ class Synthesizer:
 class MainViewController(UIViewController):
 
   synth: Synthesizer | ObjCInstance = objc_property(object)
+  segmentedControl: UISegmentedControl | ObjCInstance = objc_property()
   frequencySlider: UISlider | ObjCInstance = objc_property()
 
   @objc_method
@@ -396,9 +410,21 @@ class MainViewController(UIViewController):
 
     #self.view.backgroundColor = systemDarkGreen
 
+    segmentedControl = UISegmentedControl.alloc().initWithItems_(WAVE_TYPES)
+    segmentedControl.selectedSegmentIndex = 0
+    segmentedControl.addTarget_action_forControlEvents_(
+      self,
+      SEL('selectedSegmentDidChange:'),
+      UIControlEvents.valueChanged,
+    )
+
+    self.segmentedControl = segmentedControl
+
     self.synth = Synthesizer()
     self.synth.prepare()
     self.synth.start()
+
+    self.setupSubviewsLayout()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -472,7 +498,26 @@ class MainViewController(UIViewController):
   # --- layout
   @objc_method
   def setupSubviewsLayout(self) -> None:
-    pass
+    self.view.addSubview_(self.segmentedControl)
+
+    self.segmentedControl.translatesAutoresizingMaskIntoConstraints = False
+
+    safeAreaLayoutGuide = self.view.safeAreaLayoutGuide
+
+    centerXAnchor = self.segmentedControl.centerXAnchor.constraintEqualToAnchor_(
+      safeAreaLayoutGuide.centerXAnchor)
+    centerYAnchor = self.segmentedControl.centerYAnchor.constraintEqualToAnchor_(
+      safeAreaLayoutGuide.centerYAnchor)
+
+    NSLayoutConstraint.activateConstraints_([
+      centerXAnchor,
+      centerYAnchor,
+    ])
+
+  @objc_method
+  def selectedSegmentDidChange_(self, segmentedControl) -> None:
+    index = segmentedControl.selectedSegmentIndex
+    OscillatorState.type = index
 
 
 def main() -> None:
