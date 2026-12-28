@@ -59,6 +59,7 @@ UIColor = ObjCClass('UIColor')
 UISegmentedControl = ObjCClass('UISegmentedControl')
 UILabel = ObjCClass('UILabel')
 UISlider = ObjCClass('UISlider')
+UISwitch = ObjCClass('UISwitch')
 UIStackView = ObjCClass('UIStackView')
 
 
@@ -243,7 +244,8 @@ class Synthesizer:
 
     self.audioEngine = AVAudioEngine.new()
     self.sampleRate = 44100.0
-    print('Synthesizer:')
+    self.is_running = False
+    print('\t- Synthesizer:')
     self.rc = ReleaseChecker.new()
 
   @property
@@ -252,8 +254,6 @@ class Synthesizer:
     try:
       return self._sourceNode
     except AttributeError:
-
-      #osc = Oscillator()
 
       def renderBlock(
           isSilence: ctypes.c_bool,
@@ -267,13 +267,9 @@ class Synthesizer:
           abl.mBuffers,
           ctypes.POINTER(AudioBuffer),
         )
-        #osc = Oscillator()
         signal = Oscillator.signal_by_type()
 
         for frame in range(frameCount):
-          #sampleVal = sin(440.0 * tau * RenderState.time)
-          #sampleVal = Oscillator.signal(RenderState.time)
-          #sampleVal = osc.signal(RenderState.time)
           sampleVal = signal(RenderState.time)
           RenderState.time += RenderState.deltaTime
 
@@ -327,13 +323,29 @@ class Synthesizer:
     self.mainMixer.outputVolume = 0.5
 
     self.audioEngine.prepare()  # xxx: 不要かも、、、
-    try:
-      self.audioEngine.startAndReturnError_(None)
-    except Exception as e:
-      print(f'{e}: エラー')
+    self.play()
+
+  def play(self) -> None:
+    print(f'\t\t{self.__class__.__name__}: --- play\t▶︎')
+    if not self.audioEngine.isRunning():
+      try:
+        self.audioEngine.startAndReturnError_(None)
+      except Exception as e:
+        print(f'{e}: エラー')
+
+    self.is_running = True
+
+  def pause(self) -> None:
+    print(f'\t\t{self.__class__.__name__}: --- pause\t▪︎')
+    self.audioEngine.pause()
+
+  def togglePlayback(self, toggle: bool) -> None:
+    self.play() if toggle else self.pause()
 
   def stop(self) -> None:
-    print(f'\t\t{self.__class__.__name__}: --- stop')
+    if self.is_running:  # xxx: ただの重複表示回避
+      self.is_running = False
+      print(f'\t\t{self.__class__.__name__}: --- stop')
     self.audioEngine.stop()
 
   def dispose(self) -> None:
@@ -347,6 +359,7 @@ class MainViewController(UIViewController):
   label: UILabel | ObjCInstance = objc_property()
   #frequencySlider: UISlider | ObjCInstance = objc_property()
   slider: UISlider | ObjCInstance = objc_property()
+  toggle: UISwitch | ObjCInstance = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -393,7 +406,7 @@ class MainViewController(UIViewController):
       'loadView',
       restype=None,
     )
-    #print(f'{NSStringFromClass(__class__)}: loadView')
+    #print(f'\t{NSStringFromClass(__class__)}: loadView')
 
   @objc_method
   def viewDidLoad(self) -> None:
@@ -424,6 +437,9 @@ class MainViewController(UIViewController):
       UIControlEvents.valueChanged,
     )
 
+    label = UILabel.new()
+    label.text = f'frequency: {_value:.2f}'
+
     slider = UISlider.new()
     slider.minimumValue = 110.0
     slider.maximumValue = 880.0
@@ -434,12 +450,17 @@ class MainViewController(UIViewController):
       forControlEvents=UIControlEvents.valueChanged,
     )
 
-    label = UILabel.new()
-    label.text = f'frequency: {_value:.2f}'
+    toggle = UISwitch.new()
+    toggle.addTarget_action_forControlEvents_(
+      self,
+      SEL('switchValueDidChange:'),
+      UIControlEvents.valueChanged,
+    )
 
     self.segmentedControl = segmentedControl
     self.slider = slider
     self.label = label
+    self.toggle = toggle
 
     self.synth = Synthesizer()
     self.synth.prepare()
@@ -460,6 +481,7 @@ class MainViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
+    self.toggle.setOn_animated_(self.synth.is_running, True)
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:
@@ -474,6 +496,7 @@ class MainViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
+    #self.synth.dispose()
 
   @objc_method
   def viewWillDisappear_(self, animated: bool) -> None:
@@ -487,7 +510,7 @@ class MainViewController(UIViewController):
         ctypes.c_bool,
       ],
     )
-    # print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
+    #print(f'\t{NSStringFromClass(__class__)}: viewWillDisappear_')
     #self.synth.dispose()
 
   @objc_method
@@ -513,7 +536,7 @@ class MainViewController(UIViewController):
       'didReceiveMemoryWarning',
       restype=None,
     )
-    print(f'\t{NSStringFromClass(__class__)}: didReceiveMemoryWarning')
+    print(f'\t- {NSStringFromClass(__class__)}: didReceiveMemoryWarning')
 
   # --- private
   # --- layout
@@ -523,6 +546,7 @@ class MainViewController(UIViewController):
       self.segmentedControl,
       self.label,
       self.slider,
+      self.toggle,
     ])
     #stackView.backgroundColor = UIColor.systemDarkGreenColor()
     stackView.axis = UILayoutConstraintAxis.vertical
@@ -533,6 +557,7 @@ class MainViewController(UIViewController):
     self.segmentedControl.translatesAutoresizingMaskIntoConstraints = False
     self.label.translatesAutoresizingMaskIntoConstraints = False
     self.slider.translatesAutoresizingMaskIntoConstraints = False
+    #self.toggle.translatesAutoresizingMaskIntoConstraints = False
 
     areaLayoutGuide = self.view.safeAreaLayoutGuide
     self.view.addSubview_(stackView)
@@ -573,6 +598,11 @@ class MainViewController(UIViewController):
       self.slider.trailingAnchor.constraintEqualToAnchor_(
         stackView.trailingAnchor),
     ])
+    # --- switch
+    NSLayoutConstraint.activateConstraints_([
+      self.toggle.centerXAnchor.constraintEqualToAnchor_(
+        stackView.centerXAnchor),
+    ])
 
   @objc_method
   def selectedSegmentDidChange_(self, segmentedControl) -> None:
@@ -584,6 +614,11 @@ class MainViewController(UIViewController):
     value = int(slider.value * 100) / 100
     OscillatorState.tone = value
     self.label.text = f'frequency: {value:.2f}'
+
+  @objc_method
+  def switchValueDidChange_(self, aSwitch) -> None:
+    toggle = aSwitch.isOn()
+    self.synth.togglePlayback(toggle)
 
 
 def main() -> None:
