@@ -58,6 +58,7 @@ NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
 UISegmentedControl = ObjCClass('UISegmentedControl')
 UISlider = ObjCClass('UISlider')
+UIStackView = ObjCClass('UIStackView')
 
 
 class ReleaseChecker(NSObject):
@@ -411,7 +412,7 @@ class MainViewController(UIViewController):
     #self.view.backgroundColor = systemDarkGreen
 
     segmentedControl = UISegmentedControl.alloc().initWithItems_(WAVE_TYPES)
-    segmentedControl.selectedSegmentIndex = 0
+    segmentedControl.selectedSegmentIndex = OscillatorState.type
     segmentedControl.addTarget_action_forControlEvents_(
       self,
       SEL('selectedSegmentDidChange:'),
@@ -498,21 +499,48 @@ class MainViewController(UIViewController):
   # --- layout
   @objc_method
   def setupSubviewsLayout(self) -> None:
-    self.view.addSubview_(self.segmentedControl)
+    stackView = UIStackView.alloc().initWithArrangedSubviews_([
+      self.segmentedControl,
+    ])
+    #stackView.backgroundColor = UIColor.systemDarkGreenColor()
+    stackView.axis = UILayoutConstraintAxis.vertical
+    stackView.alignment = UIStackViewAlignment.center
+    stackView.spacing = 32.0
 
+    stackView.translatesAutoresizingMaskIntoConstraints = False
     self.segmentedControl.translatesAutoresizingMaskIntoConstraints = False
 
-    safeAreaLayoutGuide = self.view.safeAreaLayoutGuide
+    areaLayoutGuide = self.view.safeAreaLayoutGuide
+    self.view.addSubview_(stackView)
 
-    centerXAnchor = self.segmentedControl.centerXAnchor.constraintEqualToAnchor_(
-      safeAreaLayoutGuide.centerXAnchor)
-    centerYAnchor = self.segmentedControl.centerYAnchor.constraintEqualToAnchor_(
-      safeAreaLayoutGuide.centerYAnchor)
-
+    # --- stackView
+    NSLayoutConstraint.activateConstraints_([
+      stackView.centerXAnchor.constraintEqualToAnchor_(
+        areaLayoutGuide.centerXAnchor),
+      stackView.centerYAnchor.constraintEqualToAnchor_(
+        areaLayoutGuide.centerYAnchor),
+      stackView.leadingAnchor.constraintEqualToAnchor_constant_(
+        areaLayoutGuide.leadingAnchor,
+        24.0,
+      ),
+      stackView.trailingAnchor.constraintEqualToAnchor_constant_(
+        areaLayoutGuide.trailingAnchor,
+        -24.0,
+      ),
+    ])
+    # --- segmentedControl
+    NSLayoutConstraint.activateConstraints_([
+      self.segmentedControl.leadingAnchor.constraintEqualToAnchor_(
+        stackView.leadingAnchor),
+      self.segmentedControl.trailingAnchor.constraintEqualToAnchor_(
+        stackView.trailingAnchor),
+    ])
+    '''
     NSLayoutConstraint.activateConstraints_([
       centerXAnchor,
       centerYAnchor,
     ])
+    '''
 
   @objc_method
   def selectedSegmentDidChange_(self, segmentedControl) -> None:
