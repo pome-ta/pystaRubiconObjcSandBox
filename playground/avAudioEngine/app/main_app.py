@@ -20,6 +20,8 @@ from math import sin, tau
 from random import uniform
 from collections.abc import Callable  # use in Annotations
 
+import weakref
+
 from pyrubicon.objc import (
   NSObject,
   ObjCClass,
@@ -268,6 +270,7 @@ class Synthesizer:
           ctypes.POINTER(AudioBuffer),
         )
         signal = Oscillator.signal_by_type()
+        print('h')
 
         for frame in range(frameCount):
           sampleVal = signal(RenderState.time)
@@ -300,6 +303,8 @@ class Synthesizer:
 
   def start(self) -> None:
     print(f'\t\t{self.__class__.__name__}: --- start')
+    # todo: `[unowned self]` block 対応
+    weak_self = weakref.ref(self)
 
     inputFormat = AVAudioFormat.alloc().initWithCommonFormat(
       self.format.commonFormat,
@@ -321,6 +326,22 @@ class Synthesizer:
       None,
     )
     self.mainMixer.outputVolume = 0.5
+
+    def nodeTapBlock(buffer_ptr: objc_id, when: objc_id) -> None:
+      if (strong_self := weak_self()) is None:
+        return
+      print(buffer_ptr)
+      buffer = ObjCInstance(buffer_ptr)
+      pdbr.state(buffer)
+      print(strong_self.sampleRate)
+
+    success = self.mainMixer.installTapOnBus(
+      0,
+      bufferSize=1024,
+      format=None,
+      error=None,
+      block=nodeTapBlock,
+    )
 
     self.audioEngine.prepare()  # xxx: 不要かも、、、
     self.play()
@@ -482,6 +503,7 @@ class MainViewController(UIViewController):
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
     self.toggle.setOn_animated_(self.synth.is_running, True)
+    self.synth.dispose()
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:
