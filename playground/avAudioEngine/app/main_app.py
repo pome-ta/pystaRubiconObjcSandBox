@@ -327,13 +327,25 @@ class Synthesizer:
     )
     self.mainMixer.outputVolume = 0.5
 
-    def nodeTapBlock(buffer_ptr: objc_id, when: objc_id) -> None:
+    def nodeTapBlock(buffer_ptr: objc_id, when_ptr: objc_id) -> None:
       if (strong_self := weak_self()) is None:
+        print(f'--- nodeTapBlock:{strong_self=} ---')
         return
-      print(buffer_ptr)
+
       buffer = ObjCInstance(buffer_ptr)
-      pdbr.state(buffer)
-      print(strong_self.sampleRate)
+
+      if (channelData := buffer.floatChannelData) is None:
+        return  # xxx: `None` ではない気がするが、、、
+      frameLength = int(buffer.frameLength)  # 4080
+      channelCount = int(buffer.format.channelCount)
+
+      #samples = [[channelData[ch][frame] for ch in range(channelCount)] for frame in range(frameLength)]
+      #pdbr.state(channelData)
+      #print(channelData[0])
+      #pdbr.state(buffer.format.channelCount)
+      samples = [[channelData[ch][frame] for frame in range(frameLength)]
+                 for ch in range(channelCount)]
+      #print(samples[0][:100])
 
     success = self.mainMixer.installTapOnBus(
       0,
