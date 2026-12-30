@@ -319,7 +319,7 @@ class Synthesizer:
     frame_range = range(frames if (
       frames := TapBufferState.size) < frameLength else frameLength)
     channel_range = range(channelCount)
-    print(self.is_running)
+
 
     samples = [[channelData[ch][idx] for idx in frame_range]
                for ch in channel_range]
@@ -366,7 +366,6 @@ class Synthesizer:
       if (strong_self := weak_self()) is None:
         print(f'--- tapBlock:{strong_self=} ---')
         return
-
       strong_self.nodeTapBlock(ObjCInstance(buffer), ObjCInstance(when))
 
     success = self.mainMixer.installTapOnBus(
