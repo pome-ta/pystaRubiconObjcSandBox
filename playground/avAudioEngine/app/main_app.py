@@ -143,6 +143,25 @@ class OscillatorState:
   type: int = 0
 
 
+class TapBufferMeta(type):
+
+  @property
+  def size(cls) -> int:
+    return int(cls.width * cls.height)
+
+  @size.setter
+  def size(cls, width_height: tuple[int, int]) -> None:
+    width, height = width_height
+    cls.width = width
+    cls.height = height
+
+
+class TapBufferState(metaclass=TapBufferMeta):
+
+  width: int = 64
+  height: int = 16
+
+
 class Oscillator:
 
   def __init__(self, wave_type: int = None):
@@ -289,6 +308,22 @@ class Synthesizer:
       self._sourceNode = _sourceNode
       return self._sourceNode
 
+  def nodeTapBlock(self, buffer: ObjCInstance, when: ObjCInstance) -> None:
+
+    if (channelData := buffer.floatChannelData) is None:
+      return  # xxx: `None` ではない気がするが、、、
+    frameLength = int(buffer.frameLength)
+    channelCount = int(buffer.format.channelCount)
+
+    # xxx: `bufferSize` 分のみ取得
+    frame_range = range(frames if (
+      frames := TapBufferState.size) < frameLength else frameLength)
+    channel_range = range(channelCount)
+    print(self.is_running)
+
+    samples = [[channelData[ch][idx] for idx in frame_range]
+               for ch in channel_range]
+
   def prepare(self) -> None:
 
     def initAudioEngene() -> None:
@@ -327,32 +362,19 @@ class Synthesizer:
     )
     self.mainMixer.outputVolume = 0.5
 
-    def nodeTapBlock(buffer_ptr: objc_id, when_ptr: objc_id) -> None:
+    def tapBlock(buffer: objc_id, when: objc_id) -> None:
       if (strong_self := weak_self()) is None:
-        print(f'--- nodeTapBlock:{strong_self=} ---')
+        print(f'--- tapBlock:{strong_self=} ---')
         return
 
-      buffer = ObjCInstance(buffer_ptr)
-
-      if (channelData := buffer.floatChannelData) is None:
-        return  # xxx: `None` ではない気がするが、、、
-      frameLength = int(buffer.frameLength)  # 4080
-      channelCount = int(buffer.format.channelCount)
-
-      #samples = [[channelData[ch][frame] for ch in range(channelCount)] for frame in range(frameLength)]
-      #pdbr.state(channelData)
-      #print(channelData[0])
-      #pdbr.state(buffer.format.channelCount)
-      samples = [[channelData[ch][frame] for frame in range(frameLength)]
-                 for ch in range(channelCount)]
-      #print(samples[0][:100])
+      strong_self.nodeTapBlock(ObjCInstance(buffer), ObjCInstance(when))
 
     success = self.mainMixer.installTapOnBus(
       0,
-      bufferSize=1024,
+      bufferSize=TapBufferState.size,
       format=None,
       error=None,
-      block=nodeTapBlock,
+      block=tapBlock,
     )
 
     self.audioEngine.prepare()  # xxx: 不要かも、、、
