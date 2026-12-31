@@ -613,9 +613,9 @@ class MainViewController(UIViewController):
     self.slider.translatesAutoresizingMaskIntoConstraints = False
     #self.toggle.translatesAutoresizingMaskIntoConstraints = False
 
-    areaLayoutGuide = self.view.safeAreaLayoutGuide
     self.view.addSubview_(stackView)
 
+    areaLayoutGuide = self.view.safeAreaLayoutGuide
     # --- stackView
     NSLayoutConstraint.activateConstraints_([
       stackView.centerXAnchor.constraintEqualToAnchor_(
