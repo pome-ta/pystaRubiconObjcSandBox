@@ -320,7 +320,6 @@ class Synthesizer:
       frames := TapBufferState.size) < frameLength else frameLength)
     channel_range = range(channelCount)
 
-
     samples = [[channelData[ch][idx] for idx in frame_range]
                for ch in channel_range]
 
