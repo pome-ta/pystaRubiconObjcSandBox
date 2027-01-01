@@ -62,6 +62,10 @@ UIColor = ObjCClass('UIColor')
 UIImageView = ObjCClass('UIImageView')
 UIView = ObjCClass('UIView')
 
+UIGraphicsImageRenderer = ObjCClass('UIGraphicsImageRenderer')
+#UIGraphicsRendererFormat = ObjCClass('UIGraphicsRendererFormat')
+#UIGraphicsImageRendererContext = ObjCClass('UIGraphicsImageRendererContext')
+
 
 class ReleaseChecker(NSObject):
   """
@@ -179,6 +183,39 @@ class HeatmapView(UIView):
 
     return self
 
+  '''
+  @objc_method
+  def drawRect_(self, rect: CGRect) -> None:
+    print(rect)
+  '''
+
+  @objc_method
+  def graphicsImageRendererContext_(self, ctx: ObjCInstance) -> None:
+    #print(ctx)
+    self.layer.renderInContext_(ctx.CGContext)
+
+  @objc_method
+  def graphicsImageRenderer(self) -> None:
+    weak_self = weakref.ref(self)
+    #defaultFormat
+    #preferredFormat
+    #format = UIGraphicsRendererFormat.preferredFormat()
+    bounds = self.bounds
+
+    renderer = UIGraphicsImageRenderer.alloc().initWithBounds_(bounds)
+
+    #pdbr.state(renderer)
+    def actions(ctx_ptr: objc_id) -> None:
+      if (strong_self := weak_self()) is None:
+        return
+      ctx = ObjCInstance(ctx_ptr)
+      strong_self.graphicsImageRendererContext_(ctx)
+
+    snapshot = renderer.imageWithActions_(actions)
+    image = snapshot.CGImage
+
+    pdbr.state(ObjCInstance(image))
+
 
 class MainViewController(UIViewController):
 
@@ -252,10 +289,11 @@ class MainViewController(UIViewController):
 
     #self.heatmapView = HeatmapView.new()
     self.heatmapView = HeatmapView.alloc().initWithFrame_(self.view.bounds)
-    self.heatmapView.backgroundColor = systemDarkGreen
+    #self.heatmapView.backgroundColor = systemDarkGreen
 
     self.setupSubviewsLayout()
     #pdbr.state(self.heatmapView)
+    self.heatmapView.graphicsImageRenderer()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -285,7 +323,7 @@ class MainViewController(UIViewController):
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
     #pdbr.state(self.view)
-    pdbr.state(self.heatmapView.layer.contents)
+    #pdbr.state(self.heatmapView.layer.contents)
 
   @objc_method
   def viewWillDisappear_(self, animated: bool) -> None:
