@@ -1,3 +1,13 @@
+# 📝 2027/01/01
+
+
+[CGDataProviderCreateWithData | Apple Developer Documentation](https://developer.apple.com/jp/documentation/coregraphics/cgdataprovider/init%28datainfo:data:size:releasedata:%29?language=objc)
+
+
+[objc2_core_graphics - Rust](https://docs.rs/objc2-core-graphics/latest/objc2_core_graphics/)
+
+
+
 # 📝 2026/12/30
 
 

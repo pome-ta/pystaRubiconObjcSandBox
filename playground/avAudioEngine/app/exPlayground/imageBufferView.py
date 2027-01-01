@@ -34,6 +34,9 @@ from pyrubicon.objc import (
   objc_id,
   SEL,
 )  # runtime
+from pyrubicon.objc import CGRect  # types
+
+CGRect
 from pyrubicon.objc.types import with_preferred_encoding
 
 from objc_frameworks.Foundation import NSStringFromClass
@@ -43,6 +46,8 @@ from objc_frameworks.UIKit import (
   UIStackViewAlignment,  # .UIStackView
   UIViewAutoresizing,  # .UIView
 )
+
+from objc_frameworks.CoreGraphics.constants import framework as CoreGraphics
 
 from rbedge import pdbr
 
@@ -55,25 +60,7 @@ UIViewController = ObjCClass('UIViewController')
 NSLayoutConstraint = ObjCClass('NSLayoutConstraint')
 UIColor = ObjCClass('UIColor')
 UIImageView = ObjCClass('UIImageView')
-
-
-class TapBufferMeta(type):
-
-  @property
-  def size(cls) -> int:
-    return int(cls.width * cls.height)
-
-  @size.setter
-  def size(cls, width_height: tuple[int, int]) -> None:
-    width, height = width_height
-    cls.width = width
-    cls.height = height
-
-
-class TapBufferState(metaclass=TapBufferMeta):
-
-  width: int = 64
-  height: int = 16
+UIView = ObjCClass('UIView')
 
 
 class ReleaseChecker(NSObject):
@@ -102,9 +89,76 @@ class ReleaseChecker(NSObject):
     return self
 
 
+class TapBufferMeta(type):
+
+  @property
+  def size(cls) -> int:
+    return int(cls.width * cls.height)
+
+  @size.setter
+  def size(cls, width_height: tuple[int, int]) -> None:
+    width, height = width_height
+    cls.width = width
+    cls.height = height
+
+
+class TapBufferState(metaclass=TapBufferMeta):
+
+  width: int = 64
+  height: int = 16
+
+
+def CGDataProviderCreateWithData(
+  info: objc_id,
+  data: objc_id,
+  size: int,
+  releaseData: ObjCInstance,
+) -> ObjCInstance:
+  try:
+    _func = CGDataProviderCreateWithData._cfunc
+  except AttributeError:
+    _func = CoreGraphics.CGDataProviderCreateWithData
+    _func.restype = ObjCInstance
+    _func.argtypes = [
+      objc_id,
+      objc_id,
+      int,
+      ObjCInstance,
+    ]
+    CGDataProviderCreateWithData._cfunc = _func
+
+  return _func(info, data, size, releaseData)
+
+
+class HeatmapView(UIView):
+
+  @objc_method
+  def dealloc(self) -> None:
+    # xxx: 呼ばない-> `send_super(__class__, self, 'dealloc')`
+    print(f'\t\t- {NSStringFromClass(__class__)}: dealloc')
+    pass
+
+  @objc_method
+  def initWithFrame_(self, frame: CGRect) -> ObjCInstance:
+    self = ObjCInstance(
+      send_super(
+        __class__,
+        self,
+        'initWithFrame:',
+        frame,
+        restype=objc_id,
+        argtypes=[CGRect],
+      ))
+    print(f'\t{NSStringFromClass(__class__)}: initWithFrame_')
+    if self is None:
+      return None
+
+    return self
+
+
 class MainViewController(UIViewController):
 
-  imageView: UIImageView | ObjCInstance = objc_property()
+  heatmapView: HeatmapView | ObjCInstance = objc_property()
 
   @objc_method
   def dealloc(self) -> None:
@@ -172,9 +226,11 @@ class MainViewController(UIViewController):
 
     #self.view.backgroundColor = systemDarkGreen
 
-    self.imageView = UIImageView.new()
+    #self.heatmapView = HeatmapView.new()
+    self.heatmapView = HeatmapView.alloc().initWithFrame_(self.view.bounds)
 
     self.setupSubviewsLayout()
+    #pdbr.state(self.heatmapView)
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -204,7 +260,7 @@ class MainViewController(UIViewController):
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
     #pdbr.state(self.view)
-    pdbr.state(self.imageView)
+    #pdbr.state(self.heatmapView)
 
   @objc_method
   def viewWillDisappear_(self, animated: bool) -> None:
@@ -248,27 +304,28 @@ class MainViewController(UIViewController):
   # --- layout
   @objc_method
   def setupSubviewsLayout(self) -> None:
-    self.view.addSubview_(self.imageView)
-    self.imageView.translatesAutoresizingMaskIntoConstraints = False
+    self.view.addSubview_(self.heatmapView)
+    #self.heatmapView.translatesAutoresizingMaskIntoConstraints = False
     autoresizingMask = UIViewAutoresizing.flexibleWidth | UIViewAutoresizing.flexibleHeight
-    #self.imageView.autoresizingMask = autoresizingMask
+    self.heatmapView.autoresizingMask = autoresizingMask
 
     areaLayoutGuide = self.view.safeAreaLayoutGuide
-
+    '''
     NSLayoutConstraint.activateConstraints_([
-      self.imageView.centerXAnchor.constraintEqualToAnchor_(
+      self.heatmapView.centerXAnchor.constraintEqualToAnchor_(
         areaLayoutGuide.centerXAnchor),
-      self.imageView.centerYAnchor.constraintEqualToAnchor_(
+      self.heatmapView.centerYAnchor.constraintEqualToAnchor_(
         areaLayoutGuide.centerYAnchor),
-      self.imageView.leadingAnchor.constraintEqualToAnchor_constant_(
-        areaLayoutGuide.leadingAnchor,
-        0,
+      self.heatmapView.widthAnchor.constraintEqualToAnchor_multiplier_(
+        areaLayoutGuide.widthAnchor,
+        1.0,
       ),
-      self.imageView.trailingAnchor.constraintEqualToAnchor_constant_(
-        areaLayoutGuide.trailingAnchor,
-        0,
+      self.heatmapView.heightAnchor.constraintEqualToAnchor_multiplier_(
+        areaLayoutGuide.heightAnchor,
+        1.0,
       ),
     ])
+    '''
 
 
 def main() -> None:
