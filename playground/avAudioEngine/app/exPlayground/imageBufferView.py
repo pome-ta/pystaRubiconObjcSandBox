@@ -108,26 +108,50 @@ class TapBufferState(metaclass=TapBufferMeta):
   height: int = 16
 
 
+CGDataProviderRef = objc_id
+# ref: [CGDataProvider.rs - source](https://docs.rs/objc2-core-graphics/latest/src/objc2_core_graphics/generated/CGDataProvider.rs.html#179-180)
+CGDataProviderReleaseDataCallback = ctypes.CFUNCTYPE(
+  None,
+  ctypes.c_void_p,
+  ctypes.c_void_p,
+  ctypes.c_size_t,
+)
+
+
 def CGDataProviderCreateWithData(
-  info: objc_id,
-  data: objc_id,
-  size: int,
-  releaseData: ObjCInstance,
-) -> ObjCInstance:
+  info: ctypes.c_void_p,
+  data: ctypes.c_void_p,
+  size: ctypes.c_size_t,
+  releaseData: CGDataProviderReleaseDataCallback,
+) -> CGDataProviderRef:
   try:
     _func = CGDataProviderCreateWithData._cfunc
   except AttributeError:
     _func = CoreGraphics.CGDataProviderCreateWithData
-    _func.restype = ObjCInstance
+    _func.restype = CGDataProviderRef
     _func.argtypes = [
-      objc_id,
-      objc_id,
-      int,
-      ObjCInstance,
+      ctypes.c_void_p,
+      ctypes.c_void_p,
+      ctypes.c_size_t,
+      CGDataProviderReleaseDataCallback,
     ]
     CGDataProviderCreateWithData._cfunc = _func
 
   return _func(info, data, size, releaseData)
+
+
+CGColorSpaceRef = objc_id
+
+
+def CGColorSpaceCreateDeviceRGB() -> CGColorSpaceRef:
+  try:
+    _func = CGColorSpaceCreateDeviceRGB._cfunc
+  except AttributeError:
+    _func = CoreGraphics.CGColorSpaceCreateDeviceRGB
+    _func.restype = CGColorSpaceRef
+    CGColorSpaceCreateDeviceRGB._cfunc = _func
+
+  return _func()
 
 
 class HeatmapView(UIView):
@@ -228,6 +252,7 @@ class MainViewController(UIViewController):
 
     #self.heatmapView = HeatmapView.new()
     self.heatmapView = HeatmapView.alloc().initWithFrame_(self.view.bounds)
+    self.heatmapView.backgroundColor = systemDarkGreen
 
     self.setupSubviewsLayout()
     #pdbr.state(self.heatmapView)
@@ -260,7 +285,7 @@ class MainViewController(UIViewController):
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewDidAppear_')
     #pdbr.state(self.view)
-    #pdbr.state(self.heatmapView)
+    pdbr.state(self.heatmapView.layer.contents)
 
   @objc_method
   def viewWillDisappear_(self, animated: bool) -> None:
