@@ -144,6 +144,20 @@ def CGDataProviderCreateWithData(
   return _func(info, data, size, releaseData)
 
 
+def CGDataProviderRelease(provider: CGDataProviderRef) -> None:
+  try:
+    _func = CGDataProviderRelease._cfunc
+  except AttributeError:
+    _func = CoreGraphics.CGDataProviderRelease
+    _func.restype = None
+    _func.argtypes = [
+      CGDataProviderRef,
+    ]
+    CGDataProviderRelease._cfunc = _func
+
+  return _func(provider)
+
+
 CGColorSpaceRef = objc_id
 
 
@@ -156,6 +170,37 @@ def CGColorSpaceCreateDeviceRGB() -> CGColorSpaceRef:
     CGColorSpaceCreateDeviceRGB._cfunc = _func
 
   return _func()
+
+
+def CGColorSpaceRelease(space: CGColorSpaceRef) -> None:
+  try:
+    _func = CGColorSpaceRelease._cfunc
+  except AttributeError:
+    _func = CoreGraphics.CGColorSpaceRelease
+    _func.restype = None
+    _func.argtypes = [
+      CGColorSpaceRef,
+    ]
+    CGColorSpaceRelease._cfunc = _func
+
+  return _func(space)
+
+
+CGImageRef = objc_id
+
+
+def CGImageRelease(image: CGImageRef) -> None:
+  try:
+    _func = CGImageRelease._cfunc
+  except AttributeError:
+    _func = CoreGraphics.CGImageRelease
+    _func.restype = None
+    _func.argtypes = [
+      CGImageRef,
+    ]
+    CGImageRelease._cfunc = _func
+
+  return _func(image)
 
 
 class HeatmapView(UIView):
@@ -177,11 +222,47 @@ class HeatmapView(UIView):
         restype=objc_id,
         argtypes=[CGRect],
       ))
-    print(f'\t{NSStringFromClass(__class__)}: initWithFrame_')
+    #print(f'\t{NSStringFromClass(__class__)}: initWithFrame_')
     if self is None:
       return None
 
+    self.showImage()
     return self
+
+  @objc_method
+  def showImage(self) -> None:
+    print(f'\t{NSStringFromClass(__class__)}: showImage')
+
+    rgb = [
+      *[255,   0,   0], *[  0, 255,   0],  # 上の行: 赤, 緑
+      *[  0,   0, 255], *[255, 255,   0],  # 下の行: 青, 黄
+    ]  # yapf: disable
+
+    def _release_data(
+      info: ctypes.c_void_p,
+      data: ctypes.c_void_p,
+      size: ctypes.c_size_t,
+    ) -> None:
+      pass
+
+    _size = len(rgb)
+    _data = (ctypes.c_uint8 * _size)(*rgb)
+    _releaseData = CGDataProviderReleaseDataCallback(_release_data)
+
+    provider = CGDataProviderCreateWithData(
+      None,
+      _data,
+      _size,
+      _releaseData,
+    )
+    space = CGColorSpaceCreateDeviceRGB()
+
+    print(provider)
+    #print(ObjCInstance(space))
+    #print(rgb)
+    #print(ctypes.pointer(rgb))
+    CGColorSpaceRelease(space)
+    CGDataProviderRelease(provider)
 
   '''
   @objc_method
@@ -293,7 +374,7 @@ class MainViewController(UIViewController):
 
     self.setupSubviewsLayout()
     #pdbr.state(self.heatmapView)
-    self.heatmapView.graphicsImageRenderer()
+    #self.heatmapView.graphicsImageRenderer()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
