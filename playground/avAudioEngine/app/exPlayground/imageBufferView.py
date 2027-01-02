@@ -35,7 +35,7 @@ from pyrubicon.objc import (
   SEL,
 )  # runtime
 from pyrubicon.objc import CGRect, CGFloat  # types
-
+from pyrubicon.objc.api import NSData
 from pyrubicon.objc.types import with_preferred_encoding
 
 from objc_frameworks.Foundation import NSStringFromClass
@@ -253,6 +253,20 @@ def CGDataProviderCreateWithData(
   return _func(info, data, size, releaseData)
 
 
+def CGDataProviderCreateWithCFData(data: objc_id) -> CGDataProviderRef:
+  try:
+    _func = CGDataProviderCreateWithCFData._cfunc
+  except AttributeError:
+    _func = CoreGraphics.CGDataProviderCreateWithCFData
+    _func.restype = CGDataProviderRef
+    _func.argtypes = [
+      objc_id,
+    ]
+    CGDataProviderCreateWithCFData._cfunc = _func
+
+  return _func(data)
+
+
 def CGDataProviderRelease(provider: CGDataProviderRef) -> None:
   try:
     _func = CGDataProviderRelease._cfunc
@@ -406,18 +420,25 @@ class HeatmapView(UIView):
     if self is None:
       return None
 
-    self.showImage()
+    #self.showImage()
     return self
 
   @objc_method
   def showImage(self) -> None:
     print(f'\t{NSStringFromClass(__class__)}: showImage')
-
+    '''
     rgb = [
       *[255,   0,   0], *[  0, 255,   0],  # 上の行: 赤, 緑
       *[  0,   0, 255], *[255, 255,   0],  # 下の行: 青, 黄
     ]  # yapf: disable
+    '''
+    rgb = bytes([
+      *[255,   0,   0], *[  0, 255,   0],  # 上の行: 赤, 緑
+      *[  0,   0, 255], *[255, 255,   0],  # 下の行: 青, 黄
+    ])  # yapf: disable
 
+
+    '''
     def _release_data(
       info: ctypes.c_void_p,
       data: ctypes.c_void_p,
@@ -435,6 +456,12 @@ class HeatmapView(UIView):
       _size,
       _releaseData,
     )
+    '''
+
+    #pdbr.state(NSData)
+    data = NSData.dataWithBytes_length_(rgb, len(rgb))
+    provider = CGDataProviderCreateWithCFData(data)
+
     space = CGColorSpaceCreateDeviceRGB()
 
     image = CGImageCreate(
@@ -451,15 +478,14 @@ class HeatmapView(UIView):
       CGColorRenderingIntent.renderingIntentDefault,
     )
 
-    pdbr.state(self.layer)
-    # contents
-    # contentsGravity
-    # magnificationFilter
-    '''
+    self.layer.contents = ObjCInstance(image)
+    self.layer.contentsGravity = str(CALayerContentsGravity.resize)
+    #self.layer.magnificationFilter = str(CALayerContentsFilter.nearest)
+
+    # xxx: 様子見
     CGImageRelease(image)
     CGColorSpaceRelease(space)
     CGDataProviderRelease(provider)
-    '''
 
   '''
   @objc_method
@@ -572,6 +598,7 @@ class MainViewController(UIViewController):
     self.setupSubviewsLayout()
     #pdbr.state(self.heatmapView)
     #self.heatmapView.graphicsImageRenderer()
+    #self.heatmapView.showImage()
 
   @objc_method
   def viewWillAppear_(self, animated: bool) -> None:
@@ -586,6 +613,7 @@ class MainViewController(UIViewController):
       ],
     )
     #print(f'\t{NSStringFromClass(__class__)}: viewWillAppear_')
+    self.heatmapView.showImage()
 
   @objc_method
   def viewDidAppear_(self, animated: bool) -> None:
@@ -646,12 +674,12 @@ class MainViewController(UIViewController):
   @objc_method
   def setupSubviewsLayout(self) -> None:
     self.view.addSubview_(self.heatmapView)
-    #self.heatmapView.translatesAutoresizingMaskIntoConstraints = False
+    self.heatmapView.translatesAutoresizingMaskIntoConstraints = False
     autoresizingMask = UIViewAutoresizing.flexibleWidth | UIViewAutoresizing.flexibleHeight
-    self.heatmapView.autoresizingMask = autoresizingMask
+    #self.heatmapView.autoresizingMask = autoresizingMask
 
     areaLayoutGuide = self.view.safeAreaLayoutGuide
-    '''
+
     NSLayoutConstraint.activateConstraints_([
       self.heatmapView.centerXAnchor.constraintEqualToAnchor_(
         areaLayoutGuide.centerXAnchor),
@@ -666,7 +694,6 @@ class MainViewController(UIViewController):
         1.0,
       ),
     ])
-    '''
 
 
 def main() -> None:
@@ -692,3 +719,4 @@ if __name__ == '__main__':
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
+
