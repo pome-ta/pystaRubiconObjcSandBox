@@ -34,9 +34,8 @@ from pyrubicon.objc import (
   objc_id,
   SEL,
 )  # runtime
-from pyrubicon.objc import CGRect  # types
+from pyrubicon.objc import CGRect, CGFloat  # types
 
-CGRect
 from pyrubicon.objc.types import with_preferred_encoding
 
 from objc_frameworks.Foundation import NSStringFromClass
@@ -110,6 +109,114 @@ class TapBufferState(metaclass=TapBufferMeta):
 
   width: int = 64
   height: int = 16
+
+
+from enum import IntEnum
+
+
+class CGImageComponentInfo(IntEnum):
+  # ref: [CGImage.rs - source](https://docs.rs/objc2-core-graphics/latest/src/objc2_core_graphics/generated/CGImage.rs.html#68-73)
+  # xxx: Python と衝突？
+  #[doc(alias = "kCGImageComponentInteger")]
+  integer = 0 << 8
+  #[doc(alias = "kCGImageComponentFloat")]
+  float = 1 << 8
+
+
+class CGImageByteOrderInfo(IntEnum):
+  # ref: [CGImage.rs - source](https://docs.rs/objc2-core-graphics/latest/src/objc2_core_graphics/generated/CGImage.rs.html#90-104)
+  #[doc(alias = "kCGImageByteOrderMask")]
+  #[deprecated]
+  orderMask = 0x7000
+  #[doc(alias = "kCGImageByteOrderDefault")]
+  orderDefault = 0 << 12
+  #[doc(alias = "kCGImageByteOrder16Little")]
+  order16Little = 1 << 12
+  #[doc(alias = "kCGImageByteOrder32Little")]
+  order32Little = 2 << 12
+  #[doc(alias = "kCGImageByteOrder16Big")]
+  order16Big = 3 << 12
+  #[doc(alias = "kCGImageByteOrder32Big")]
+  order32Big = 4 << 12
+
+
+class CGBitmapInfo(IntEnum):
+  # ref: [CGImage.rs - source](https://docs.rs/objc2-core-graphics/latest/src/objc2_core_graphics/generated/CGImage.rs.html#152-187)
+  #[doc(alias = "kCGBitmapAlphaInfoMask")]
+  alphaInfoMask = 0x1F
+  #[doc(alias = "kCGBitmapComponentInfoMask")]
+  componentInfoMask = 0xF00
+  #[doc(alias = "kCGBitmapByteOrderInfoMask")]
+  byteOrderInfoMask = 0x7000
+  #[doc(alias = "kCGBitmapPixelFormatInfoMask")]
+  pixelFormatInfoMask = 0xF0000
+  #[doc(alias = "kCGBitmapFloatInfoMask")]
+  #[deprecated]
+  #floatInfoMask = CGBitmapInfo::ComponentInfoMask.0
+  floatInfoMask = componentInfoMask
+  #[doc(alias = "kCGBitmapByteOrderMask")]
+  #[deprecated]
+  #byteOrderMask = CGBitmapInfo::ByteOrderInfoMask.0
+  byteOrderMask = byteOrderInfoMask
+  #[doc(alias = "kCGBitmapFloatComponents")]
+  #[deprecated]
+  #floatComponents = CGImageComponentInfo::Float.0
+  floatComponents = CGImageComponentInfo.float
+  #[doc(alias = "kCGBitmapByteOrderDefault")]
+  #[deprecated]
+  #byteOrderDefault = CGImageByteOrderInfo::OrderDefault.0
+  byteOrderDefault = CGImageByteOrderInfo.orderDefault
+  #[doc(alias = "kCGBitmapByteOrder16Little")]
+  #[deprecated]
+  #byteOrder16Little = CGImageByteOrderInfo::Order16Little.0
+  byteOrder16Little = CGImageByteOrderInfo.order16Little
+  #[doc(alias = "kCGBitmapByteOrder32Little")]
+  #[deprecated]
+  #byteOrder32Little = CGImageByteOrderInfo::Order32Little.0
+  byteOrder32Little = CGImageByteOrderInfo.order32Little
+  #[doc(alias = "kCGBitmapByteOrder16Big")]
+  #[deprecated]
+  #byteOrder16Big = CGImageByteOrderInfo::Order16Big.0
+  byteOrder16Big = CGImageByteOrderInfo.order16Big
+  #[doc(alias = "kCGBitmapByteOrder32Big")]
+  #[deprecated]
+  #byteOrder32Big = CGImageByteOrderInfo::Order32Big.0
+  byteOrder32Big = CGImageByteOrderInfo.order32Big
+
+
+class CGImageAlphaInfo(IntEnum):
+  # ref: [CGImage.rs - source](https://docs.rs/objc2-core-graphics/latest/src/objc2_core_graphics/generated/CGImage.rs.html#34-51)
+  #[doc(alias = "kCGImageAlphaNone")]
+  none = 0
+  #[doc(alias = "kCGImageAlphaPremultipliedLast")]
+  premultipliedLast = 1
+  #[doc(alias = "kCGImageAlphaPremultipliedFirst")]
+  premultipliedFirst = 2
+  #[doc(alias = "kCGImageAlphaLast")]
+  last = 3
+  #[doc(alias = "kCGImageAlphaFirst")]
+  first = 4
+  #[doc(alias = "kCGImageAlphaNoneSkipLast")]
+  noneSkipLast = 5
+  #[doc(alias = "kCGImageAlphaNoneSkipFirst")]
+  noneSkipFirst = 6
+  #[doc(alias = "kCGImageAlphaOnly")]
+  only = 7
+
+
+class CGColorRenderingIntent(IntEnum):
+  # ref: [CGColorSpace.rs - source](https://docs.rs/objc2-core-graphics/latest/src/objc2_core_graphics/generated/CGColorSpace.rs.html#34-45)
+
+  #[doc(alias = "kCGRenderingIntentDefault")]
+  renderingIntentDefault = 0
+  #[doc(alias = "kCGRenderingIntentAbsoluteColorimetric")]
+  renderingIntentAbsoluteColorimetric = 1
+  #[doc(alias = "kCGRenderingIntentRelativeColorimetric")]
+  renderingIntentRelativeColorimetric = 2
+  #[doc(alias = "kCGRenderingIntentPerceptual")]
+  renderingIntentPerceptual = 3
+  #[doc(alias = "kCGRenderingIntentSaturation")]
+  renderingIntentSaturation = 4
 
 
 CGDataProviderRef = objc_id
@@ -189,6 +296,54 @@ def CGColorSpaceRelease(space: CGColorSpaceRef) -> None:
 CGImageRef = objc_id
 
 
+def CGImageCreate(
+  width: ctypes.c_size_t,
+  height: ctypes.c_size_t,
+  bitsPerComponent: ctypes.c_size_t,
+  bitsPerPixel: ctypes.c_size_t,
+  bytesPerRow: ctypes.c_size_t,
+  space: CGColorSpaceRef,
+  bitmapInfo: ctypes.c_uint32,
+  provider: CGDataProviderRef,
+  decode: ctypes.POINTER(CGFloat),
+  shouldInterpolate: ctypes.c_bool,
+  intent: ctypes.c_int32,
+) -> CGImageRef:
+  try:
+    _func = CGImageCreate._cfunc
+  except AttributeError:
+    _func = CoreGraphics.CGImageCreate
+    _func.restype = CGImageRef
+    _func.argtypes = [
+      ctypes.c_size_t,
+      ctypes.c_size_t,
+      ctypes.c_size_t,
+      ctypes.c_size_t,
+      ctypes.c_size_t,
+      CGColorSpaceRef,
+      ctypes.c_uint32,
+      CGDataProviderRef,
+      ctypes.POINTER(CGFloat),
+      ctypes.c_bool,
+      ctypes.c_int32,
+    ]
+    CGImageCreate._cfunc = _func
+
+  return _func(
+    width,
+    height,
+    bitsPerComponent,
+    bitsPerPixel,
+    bytesPerRow,
+    space,
+    bitmapInfo,
+    provider,
+    decode,
+    shouldInterpolate,
+    intent,
+  )
+
+
 def CGImageRelease(image: CGImageRef) -> None:
   try:
     _func = CGImageRelease._cfunc
@@ -257,12 +412,24 @@ class HeatmapView(UIView):
     )
     space = CGColorSpaceCreateDeviceRGB()
 
-    print(provider)
-    #print(ObjCInstance(space))
-    #print(rgb)
-    #print(ctypes.pointer(rgb))
+    image = CGImageCreate(
+      2,
+      2,
+      8,
+      24,
+      2 * 3,
+      space,
+      CGImageAlphaInfo.none,
+      provider,
+      None,
+      False,
+      CGColorRenderingIntent.renderingIntentDefault,
+    )
+    '''
+    CGImageRelease(image)
     CGColorSpaceRelease(space)
     CGDataProviderRelease(provider)
+    '''
 
   '''
   @objc_method

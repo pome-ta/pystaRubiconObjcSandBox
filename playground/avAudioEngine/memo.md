@@ -1,5 +1,18 @@
+# 📝 2027/01/02
+
+## 音より画像が面倒かもしれん
+
+下準備の面倒さよ、、、
+
+
+
+
+
+
 # 📝 2027/01/01
 
+
+## 画像生成
 
 [CGDataProviderCreateWithData | Apple Developer Documentation](https://developer.apple.com/jp/documentation/coregraphics/cgdataprovider/init%28datainfo:data:size:releasedata:%29?language=objc)
 
