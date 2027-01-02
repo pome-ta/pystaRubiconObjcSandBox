@@ -47,6 +47,8 @@ from objc_frameworks.UIKit import (
 )
 
 from objc_frameworks.CoreGraphics.constants import framework as CoreGraphics
+# from objc_frameworks.QuartzCore.constants import framework as QuartzCore
+from objc_frameworks.QuartzCore.constants import _get_const
 
 from rbedge import pdbr
 
@@ -358,6 +360,29 @@ def CGImageRelease(image: CGImageRef) -> None:
   return _func(image)
 
 
+class CALayerContentsGravity:
+  # ref: [CALayer.rs - source](https://docs.rs/objc2-quartz-core/latest/src/objc2_quartz_core/generated/CALayer.rs.html#1143)
+  center = _get_const('kCAGravityCenter')
+  top = _get_const('kCAGravityTop')
+  bottom = _get_const('kCAGravityBottom')
+  left = _get_const('kCAGravityLeft')
+  right = _get_const('kCAGravityRight')
+  topLeft = _get_const('kCAGravityTopLeft')
+  topRight = _get_const('kCAGravityTopRight')
+  bottomLeft = _get_const('kCAGravityBottomLeft')
+  bottomRight = _get_const('kCAGravityBottomRight')
+  resize = _get_const('kCAGravityResize')
+  resizeAspect = _get_const('kCAGravityResizeAspect')
+  resizeAspectFill = _get_const('kCAGravityResizeAspectFill')
+
+
+class CALayerContentsFilter:
+  # ref: [CALayer.rs - source](https://docs.rs/objc2-quartz-core/latest/src/objc2_quartz_core/generated/CALayer.rs.html#1223)
+  linear = _get_const('kCAFilterLinear')
+  nearest = _get_const('kCAFilterNearest')
+  trilinear = _get_const('kCAFilterTrilinear')
+
+
 class HeatmapView(UIView):
 
   @objc_method
@@ -425,6 +450,11 @@ class HeatmapView(UIView):
       False,
       CGColorRenderingIntent.renderingIntentDefault,
     )
+
+    pdbr.state(self.layer)
+    # contents
+    # contentsGravity
+    # magnificationFilter
     '''
     CGImageRelease(image)
     CGColorSpaceRelease(space)
@@ -662,4 +692,3 @@ if __name__ == '__main__':
   except Exception as e:
     print('--- collect: error')
     print(f'{e}')
-
