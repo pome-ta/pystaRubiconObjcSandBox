@@ -17,12 +17,17 @@ class struct_dispatch_queue_s(ctypes.Structure):
   pass  # No _fields_, because this is an opaque structure.
 
 
-_dispatch_main_q = struct_dispatch_queue_s.in_dll(libSystem,
-                                                  '_dispatch_main_q')
+_dispatch_main_q = struct_dispatch_queue_s.in_dll(
+  libSystem,
+  '_dispatch_main_q',
+)
 
 
 def dispatch_get_main_queue():
-  return ObjCInstance(ctypes.cast(ctypes.byref(_dispatch_main_q), objc_id))
+  return ObjCInstance(ctypes.cast(
+    ctypes.byref(_dispatch_main_q),
+    objc_id,
+  ))
 
 
 def dispatch_sync(queue, block_obj: objc_block):
@@ -40,7 +45,7 @@ def dispatch_sync(queue, block_obj: objc_block):
   _func(queue, block_obj)
 
 
-def dispatch_async(queue, block_obj: objc_block):
+def dispatch_async(queue, block_obj: objc_block) -> None:
   try:
     _func = dispatch_async._cfunc
   except AttributeError:

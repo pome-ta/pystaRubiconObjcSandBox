@@ -9,5 +9,6 @@ __all__: list[str] = [
 framework = load_library('SceneKit')
 
 
-def _get_const(global_variable_name) -> ObjCInstance:
+def _get_const(global_variable_name: str) -> ObjCInstance:
   return objc_const(framework, global_variable_name)
+
